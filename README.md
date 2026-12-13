@@ -2,24 +2,38 @@
 
 # UniOHOS/plugin
 
+[![CI](https://github.com/UniOHOS/plugin/actions/workflows/ci.yml/badge.svg)](https://github.com/UniOHOS/plugin/actions/workflows/ci.yml) [![Latest Release](https://img.shields.io/github/v/release/UniOHOS/plugin?include_prereleases&label=Release)](https://github.com/UniOHOS/plugin/releases) [![License: Multi-license](https://img.shields.io/badge/License-Multi--license-2563eb)](LICENSE) [![Docs Portal](https://img.shields.io/badge/Docs-UniOHOS_Portal-0A59F7)](https://uniohos.github.io/docs/tools/plugins)
+
 **Optional Multi-License Plugin Collection for OpenHarmony / UniOHOS**
 
+> **Official Documentation**: [Plugin Ecosystem Guide — UniOHOS Docs Portal](https://uniohos.github.io/docs/tools/plugins)  
 > **Early Development & Compliance**: UniOHOS is under active development and interfaces may change. Public repositories contain source code, recipes, and documentation only (no proprietary firmware or prebuilt commercial images); see [`LEGAL.md`](https://github.com/UniOHOS/.github/blob/main/LEGAL.md) for full compliance and non-affiliation terms.
 
-## Licensing & Runtime Boundary
+---
+
+## 1. Plugin Catalog & Repository Layout
+
+| Plugin ID / Path | Directory | SPDX License | Supported Sinks / Targets | Summary |
+| :--- | :--- | :--- | :--- | :--- |
+| [`cb1-hdr`](plugins/cb1-hdr/README.md) | `plugins/cb1-hdr/` | `GPL-2.0-or-later` | `generic` (all SoCs), `xring-o1` | C11 dynamic HDR FEL reconstruction, native RPU parser, and ESSL 3.10 GLSL plugin built on `libreelec-CB1`. |
+| [`registry/plugins.json`](registry/plugins.json) | `registry/` | `Apache-2.0` | All platforms | Machine-readable plugin metadata catalog. |
+
+---
+
+## 2. Licensing & Runtime Boundary
 
 - **Repository-Level Mere Aggregation (`GPLv2 Section 2`)**: Top-level scaffolding, `Makefile`, `scripts/`, and `registry/plugins.json` are `Apache-2.0`. Each plugin under `plugins/<id>/` is built independently under its own `LICENSE` and `plugin.json` without changing the `Apache-2.0` license of `UniOHOS/core` or device BSP repositories in source form.
 - **Runtime Combination**: If a `GPL-2.0-or-later` plugin (such as `cb1-hdr`) is dynamically loaded (`dlopen`) into an `Apache-2.0` host process, the combined runtime work must satisfy `GPL-3.0-or-later` (compatible with `Apache-2.0` via the "or later" clause). To keep a host process strictly `Apache-2.0`, run the plugin's standalone CLI over out-of-process IPC or omit the optional plugin.
 
-## Plugin Catalog
+### Contributing a New Plugin
 
-| Plugin ID | Path | SPDX License | Supported Sinks / Targets | Summary |
-| --- | --- | --- | --- | --- |
-| [`cb1-hdr`](plugins/cb1-hdr/README.md) | `plugins/cb1-hdr` | `GPL-2.0-or-later` | `generic` (all SoCs), `xring-o1` | C11 dynamic HDR FEL reconstruction, native RPU parser, and ESSL 3.10 GLSL plugin built on `libreelec-CB1` |
+1. Create `plugins/<plugin-id>/` with its own `plugin.json`, `LICENSE`, `README.md`, `README.zh-CN.md`, `Makefile`, and host-runnable `tests/`.
+2. Register the plugin entry in [`registry/plugins.json`](registry/plugins.json) (external repositories are supported via `external_repo`).
+3. Ensure `make hygiene && make all && make test` passes cleanly with DCO 1.1 `Signed-off-by` commits.
 
-Machine-readable catalog: [`registry/plugins.json`](registry/plugins.json).
+---
 
-## Quick Start
+## 3. Quick Start (30-Second Build & Sanitizer Tests)
 
 ```bash
 make hygiene
@@ -34,13 +48,17 @@ Build a single plugin in platform-agnostic generic mode:
 make -C plugins/cb1-hdr SINK=generic all test
 ```
 
-## Contributing a New Plugin
+---
 
-1. Create `plugins/<plugin-id>/` with its own `plugin.json`, `LICENSE`, `README.md`, `README.zh-CN.md`, `Makefile`, and host-runnable `tests/`.
-2. Register the plugin entry in [`registry/plugins.json`](registry/plugins.json) (external repositories are supported via `external_repo`).
-3. Ensure `make hygiene && make all && make test` passes cleanly with DCO 1.1 `Signed-off-by` commits.
+## 4. Upstream & Downstream Ecosystem
 
-## License & Compliance
+- **Official Documentation Portal**: [Plugins Architecture & Guide](https://uniohos.github.io/docs/tools/plugins)
+- **Host Core & Silicon Consumer**: [`UniOHOS/core`](https://github.com/UniOHOS/core) and [`UniOHOS-Devices/xiaomi-xring-o1-bsp`](https://github.com/UniOHOS-Devices/xiaomi-xring-o1-bsp)
+- **Compliance Guidelines**: [`UniOHOS/.github/LEGAL.md`](https://github.com/UniOHOS/.github/blob/main/LEGAL.md)
+
+---
+
+## 5. License & Compliance
 
 - See [`LICENSE`](LICENSE) and [`NOTICE`](NOTICE) for repository-wide multi-license details and upstream attributions.
 - **Compliance & Contributing**: Source and configuration only (zero proprietary binaries); commits require DCO 1.1 sign-off (`git commit -s`). See [`LEGAL.md`](https://github.com/UniOHOS/.github/blob/main/LEGAL.md) and [`CONTRIBUTING.md`](https://github.com/UniOHOS/.github/blob/main/CONTRIBUTING.md).
