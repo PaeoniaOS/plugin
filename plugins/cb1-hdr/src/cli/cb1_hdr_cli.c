@@ -171,7 +171,7 @@ static int run_self_test(uint32_t width, uint32_t height)
     bool fel_ok = dijun_cb1_reconstruct_fel_frame(m_cm4, m_cm4_bytes, &bl, &el, &recon);
 
     struct dvbridge_context *dv_ctx = dvbridge_create();
-#if defined(UNIOHOS_CB1_ENABLE_XRING_SINK) && UNIOHOS_CB1_ENABLE_XRING_SINK
+#if !defined(UNIOHOS_CB1_ENABLE_XRING_SINK) || UNIOHOS_CB1_ENABLE_XRING_SINK
     const char *sink_name = "xring-o1";
     dijun_hdr_tonemap_cfg_t oled_cfg = {
         .target_peak_nits = 3200.0, .target_black_nits = 0.0,

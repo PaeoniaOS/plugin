@@ -82,7 +82,7 @@ static void fill_profile5_ipt_color(AVDOVIColorMetadata *c)
 }
 
 /* Test 1: All 64 independent ETSI GS CCM 001 V1.1.1 integer etsi_ccm001_vectors[] */
-static int test_128_etsi_ccm001_vectors(int *max_err_out)
+static int test_64_etsi_vectors(int *max_err_out)
 {
     const size_t nvec = sizeof(etsi_ccm001_vectors) / sizeof(etsi_ccm001_vectors[0]);
     int max_err = 0;
@@ -532,7 +532,7 @@ static void *tsan_worker(void *opaque)
     worker_arg_t *arg = (worker_arg_t *)opaque;
     int err1 = 0, err2 = 0;
     double rt = 0.0;
-    if (test_128_etsi_ccm001_vectors(&err1) != 0 ||
+    if (test_64_etsi_vectors(&err1) != 0 ||
         test_profile7_full_fel_frame(&err2) != 0 ||
         test_profile5_ipt_zero_lossy(&rt) != 0 ||
         test_dual_sinks_and_essl310() != 0) {
@@ -551,7 +551,8 @@ int main(void)
     int master_err = -1, fel_err = -1;
     double p5_err = 1.0;
 
-    CHECK(test_128_etsi_ccm001_vectors(&master_err) == 0, "test_128_etsi_ccm001_vectors failed");
+    CHECK(strcmp(dijun_cb1_engine_string(), "CB1 1.3") == 0, "expected CB1 1.3 engine version, got %s", dijun_cb1_engine_string());
+    CHECK(test_64_etsi_vectors(&master_err) == 0, "test_64_etsi_vectors failed");
     CHECK(test_profile7_full_fel_frame(&fel_err) == 0, "test_profile7_full_fel_frame failed");
     CHECK(test_profile5_ipt_zero_lossy(&p5_err) == 0, "test_profile5_ipt_zero_lossy failed");
     CHECK(test_dual_sinks_and_essl310() == 0, "test_dual_sinks_and_essl310 failed");
@@ -573,8 +574,8 @@ int main(void)
     int fd_delta = fd_after - fd_before;
     CHECK(fd_delta == 0, "FD leak detected: fd_delta=%d", fd_delta);
 
-    printf("UNIOHOS_CB1_HDR_HOST_TESTS PASS etsi_ccm001_vectors=64/64 master_max_err=%d "
+    printf("UNIOHOS_CB1_HDR_HOST_TESTS PASS engine=%s etsi_ccm001_vectors=64/64 master_max_err=%d "
            "fel_max_err=%d p5_ipt_rt_err=%.3e dual_sinks=OK essl310=OK tsan_threads=4 fd_delta=%d\n",
-           master_err, fel_err, p5_err, fd_delta);
+           dijun_cb1_engine_string(), master_err, fel_err, p5_err, fd_delta);
     return 0;
 }

@@ -4,7 +4,7 @@ Copyright (c) 2026 UniOHOS Contributors
 Plugin License: GNU General Public License v2.0 or later (SPDX: GPL-2.0-or-later).
 
 1. Upstream CB1 Core (third_party/libreelec-cb1/src/)
-   - Project: https://github.com/CroqueMr/libreelec-CB1 (revision ea305d1, CB1 1.1)
+   - Project: https://github.com/CroqueMr/CB1 (revision 5c84149, CB1 1.3, anchored to https://github.com/CroqueMr/libreelec-CB1 R1.4.1)
    - License: GPL-2.0-or-later
    - Retained sub-attributions:
      * Team Kodi (avdvplus/xbmc e0614d7a, GPL-2.0-or-later) in cb1_cmv40.c
@@ -12,8 +12,9 @@ Plugin License: GNU General Public License v2.0 or later (SPDX: GPL-2.0-or-later
 
 2. ABI Compatibility Shims (compat/)
    - License: LGPL-2.1-or-later (compatible with GPL-2.0-or-later)
-   - Minimal FFmpeg 9.0 libavutil/dovi_meta.h and libplacebo 7.372.0 ABI shims.
+   - Minimal FFmpeg 9.0.2 libavutil/dovi_meta.h and libplacebo 7.387.0 ABI shims.
 
 3. Non-Affiliation
    - Zero proprietary SDKs or closed-source binaries are included. UniOHOS is not
-     affiliated with or endorsed by Dolby Laboratories, Huawei, OpenAtom, Xiaomi, or Arm.
+     affiliated with or endorsed by any third-party dynamic HDR licensor, Huawei,
+     OpenAtom, Xiaomi, or Arm.

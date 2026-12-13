@@ -83,8 +83,11 @@ test-sanitizers: | $(BUILD_DIR)
 		$(LIB_SRCS) tests/test_cb1_generic_core.c -lm -lpthread -o $(BUILD_DIR)/test_cb1_generic_core_asan
 	$(CC) $(ALL_CFLAGS) -O1 -g -fno-omit-frame-pointer -fsanitize=address,undefined -fno-sanitize-recover=all \
 		$(LIB_SRCS) src/cli/cb1_hdr_cli.c -lm -lpthread -o $(BUILD_DIR)/uniohos_cb1_hdr_cli_asan
+	$(CC) $(ALL_CFLAGS) -O1 -g -fno-omit-frame-pointer -fPIE -pie -fsanitize=thread -pthread \
+		$(LIB_SRCS) tests/test_cb1_generic_core.c -lm -lpthread -o $(BUILD_DIR)/test_cb1_generic_core_tsan
 	ASAN_OPTIONS="detect_leaks=1:halt_on_error=1" UBSAN_OPTIONS="halt_on_error=1:print_stacktrace=1" ./$(BUILD_DIR)/test_cb1_generic_core_asan
 	ASAN_OPTIONS="detect_leaks=1:halt_on_error=1" UBSAN_OPTIONS="halt_on_error=1:print_stacktrace=1" ./$(BUILD_DIR)/uniohos_cb1_hdr_cli_asan --self-test --width 128 --height 64
+	TSAN_OPTIONS="halt_on_error=1:second_deadlock_stack=1" ./$(BUILD_DIR)/test_cb1_generic_core_tsan
 ifeq ($(SINK),xring-o1)
 	$(CC) $(ALL_CFLAGS) -O1 -g -fno-omit-frame-pointer -fsanitize=address,undefined -fno-sanitize-recover=all -pthread \
 		$(LIB_SRCS) tests/test_cb1_hdr_host.c -lm -lpthread -o $(BUILD_DIR)/test_cb1_hdr_host_asan
@@ -101,4 +104,4 @@ ifeq ($(SINK),xring-o1)
 endif
 
 clean:
-	python3 -c 'import pathlib, shutil; p = pathlib.Path("build"); shutil.rmtree(p) if p.exists() else None'
+	python3 -B -c 'import pathlib, shutil; p = pathlib.Path("build"); shutil.rmtree(p) if p.exists() else None'

@@ -19,6 +19,8 @@
  */
 #define _POSIX_C_SOURCE 200809L
 #include "uniohos_cb1_hdr.h"
+#include <libavutil/bswap.h>
+#include <libavutil/crc.h>
 
 #include <dirent.h>
 #include <math.h>
@@ -446,9 +448,162 @@ static void *tsan_worker_fn(void *arg)
     return NULL;
 }
 
+typedef struct test_bw {
+    uint8_t *buf;
+    size_t cap;
+    size_t bit_pos;
+} test_bw_t;
+
+static void tbw_bits(test_bw_t *bw, unsigned n, uint64_t val)
+{
+    for (unsigned i = 0; i < n; i++) {
+        uint8_t bit = (uint8_t)((val >> (n - 1u - i)) & 1ULL);
+        size_t pos = bw->bit_pos++;
+        if ((pos >> 3) < bw->cap) {
+            if ((pos & 7u) == 0u) bw->buf[pos >> 3] = 0u;
+            bw->buf[pos >> 3] |= (uint8_t)(bit << (7u - (pos & 7u)));
+        }
+    }
+}
+
+static void tbw_ue(test_bw_t *bw, uint64_t val)
+{
+    uint64_t code = val + 1ULL;
+    unsigned bits = 0u;
+    for (uint64_t tmp = code; tmp > 0ULL; tmp >>= 1) bits++;
+    for (unsigned i = 1u; i < bits; i++) tbw_bits(bw, 1u, 0ULL);
+    tbw_bits(bw, bits, code);
+}
+
+static void tbw_se(test_bw_t *bw, int64_t val)
+{
+    uint64_t mapped = (val > 0) ? (uint64_t)(2 * val - 1) : (uint64_t)(-2 * val);
+    tbw_ue(bw, mapped);
+}
+
+static size_t build_dm_absent_rpu_nal62(uint8_t *out, size_t out_cap)
+{
+    uint8_t rbsp[256];
+    memset(rbsp, 0, sizeof(rbsp));
+    rbsp[0] = 0x19u;
+    test_bw_t bw = { .buf = rbsp + 1u, .cap = sizeof(rbsp) - 8u, .bit_pos = 0u };
+
+    tbw_bits(&bw, 6u, 2u);   /* rpu_type = 2 */
+    tbw_bits(&bw, 11u, 18u); /* rpu_format = 18 */
+    tbw_bits(&bw, 4u, 2u);   /* vdr_rpu_profile = 2 (Profile 8.1) */
+    tbw_bits(&bw, 4u, 0u);   /* vdr_rpu_level = 0 */
+    tbw_bits(&bw, 1u, 1u);   /* vdr_seq_info_present_flag = 1 */
+    tbw_bits(&bw, 1u, 0u);   /* chroma_resampling_explicit_filter_flag */
+    tbw_bits(&bw, 2u, 0u);   /* coef_data_type = 0 */
+    tbw_ue(&bw, 23u);        /* coef_log2_denom = 23 */
+    tbw_bits(&bw, 2u, 1u);   /* vdr_rpu_normalized_idc */
+    tbw_bits(&bw, 1u, 0u);   /* bl_video_full_range_flag */
+    tbw_ue(&bw, 2u);         /* bl_bit_depth = 10 */
+    tbw_ue(&bw, 2u);         /* el_bit_depth = 10, ext_mapping_idc = 0 */
+    tbw_ue(&bw, 4u);         /* vdr_bit_depth = 12 */
+    tbw_bits(&bw, 1u, 0u);   /* spatial_resampling_filter_flag */
+    tbw_bits(&bw, 3u, 0u);   /* reserved_zero_3bits */
+    tbw_bits(&bw, 1u, 0u);   /* el_spatial_resampling_filter_flag */
+    tbw_bits(&bw, 1u, 1u);   /* disable_residual_flag = 1 */
+    tbw_bits(&bw, 1u, 0u);   /* vdr_dm_metadata_present_flag = 0 */
+    tbw_bits(&bw, 1u, 0u);   /* use_prev_vdr_rpu_flag = 0 */
+    tbw_ue(&bw, 0u);         /* vdr_rpu_id = 0 */
+    tbw_ue(&bw, 0u);         /* mapping_color_space = 0 */
+    tbw_ue(&bw, 0u);         /* mapping_chroma_format_idc = 0 */
+    for (int c = 0; c < 3; c++) {
+        tbw_ue(&bw, 0u);
+        tbw_bits(&bw, 10u, 0u);
+        tbw_bits(&bw, 10u, 1023u);
+    }
+    tbw_ue(&bw, 0u);         /* num_x_partitions_minus1 */
+    tbw_ue(&bw, 0u);         /* num_y_partitions_minus1 */
+    for (int c = 0; c < 3; c++) {
+        tbw_ue(&bw, 0u);     /* POLYNOMIAL */
+        tbw_ue(&bw, 0u);     /* poly_order = 1 */
+        tbw_bits(&bw, 1u, 0u);
+        tbw_se(&bw, 0);      /* c0 = 0 */
+        tbw_bits(&bw, 23u, 0u);
+        tbw_se(&bw, 1);      /* c1 = 1.0 */
+        tbw_bits(&bw, 23u, 0u);
+    }
+    while ((bw.bit_pos & 7u) != 0u) tbw_bits(&bw, 1u, 0u);
+
+    size_t payload_len = bw.bit_pos >> 3;
+    const AVCRC *tbl = av_crc_get_table(AV_CRC_32_IEEE);
+    uint32_t crc = av_bswap32(av_crc(tbl, UINT32_MAX, rbsp + 1u, payload_len));
+    size_t rbsp_len = 1u + payload_len;
+    rbsp[rbsp_len++] = (uint8_t)(crc >> 24);
+    rbsp[rbsp_len++] = (uint8_t)(crc >> 16);
+    rbsp[rbsp_len++] = (uint8_t)(crc >> 8);
+    rbsp[rbsp_len++] = (uint8_t)(crc & 0xFFu);
+    rbsp[rbsp_len++] = 0x80u;
+
+    size_t pos = 0u;
+    if (out_cap < rbsp_len + 16u) return 0u;
+    out[pos++] = 0x00u; out[pos++] = 0x00u; out[pos++] = 0x00u; out[pos++] = 0x01u;
+    out[pos++] = 0x7Cu; out[pos++] = 0x01u;
+    int zeros = 0;
+    for (size_t i = 0; i < rbsp_len; i++) {
+        if (zeros == 2 && rbsp[i] <= 3u) {
+            out[pos++] = 0x03u;
+            zeros = 0;
+        }
+        out[pos++] = rbsp[i];
+        zeros = (rbsp[i] == 0u) ? (zeros + 1) : 0;
+    }
+    return pos;
+}
+
+static int test_dm_present_zero_defaults(void)
+{
+    static const int16_t exp_ycc[9] = {
+         9575,     0, 14742,
+         9575, -1754, -4383,
+         9575, 17372,     0,
+    };
+    static const int16_t exp_lms[9] = {
+         5845,  9702,   837,
+         2568, 12256,  1561,
+            0,   679, 15705,
+    };
+    uint8_t nal[512];
+    size_t nal_len = build_dm_absent_rpu_nal62(nal, sizeof(nal));
+    CHECK(nal_len > 16u, "build_dm_absent_rpu_nal62 failed");
+
+    AVDOVIMetadata *parsed = NULL;
+    size_t parsed_bytes = 0u;
+    dijun_hdr_profile_t prof = DIJUN_HDR_PROFILE_UNKNOWN;
+    CHECK(dijun_cb1_parse_rpu_nal62(nal, nal_len, &parsed, &parsed_bytes, &prof),
+          "dijun_cb1_parse_rpu_nal62 failed on dm_present=0");
+    CHECK(parsed != NULL && prof == DIJUN_HDR_PROFILE_8_1,
+          "expected Profile 8.1 for dm_present=0 RPU, got %d", (int)prof);
+
+    const AVDOVIColorMetadata *c = av_dovi_get_color(parsed);
+    for (int i = 0; i < 9; i++) {
+        CHECK(c->ycc_to_rgb_matrix[i].num == exp_ycc[i] && c->ycc_to_rgb_matrix[i].den == 8192,
+              "dm_present=0 ycc_to_rgb_matrix[%d] mismatch: got %d/%d expected %d/8192",
+              i, c->ycc_to_rgb_matrix[i].num, c->ycc_to_rgb_matrix[i].den, exp_ycc[i]);
+        CHECK(c->rgb_to_lms_matrix[i].num == exp_lms[i] && c->rgb_to_lms_matrix[i].den == 16384,
+              "dm_present=0 rgb_to_lms_matrix[%d] mismatch: got %d/%d expected %d/16384",
+              i, c->rgb_to_lms_matrix[i].num, c->rgb_to_lms_matrix[i].den, exp_lms[i]);
+    }
+    CHECK(c->ycc_to_rgb_offset[0].num == 1 && c->ycc_to_rgb_offset[0].den == 16, "offset[0] != 1/16");
+    CHECK(c->ycc_to_rgb_offset[1].num == 1 && c->ycc_to_rgb_offset[1].den == 2, "offset[1] != 1/2");
+    CHECK(c->ycc_to_rgb_offset[2].num == 1 && c->ycc_to_rgb_offset[2].den == 2, "offset[2] != 1/2");
+    CHECK(c->signal_eotf == 39322u && c->signal_bit_depth == 14u, "default signal_eotf/bit_depth mismatch");
+    CHECK(c->source_min_pq == 62u && c->source_max_pq == 3696u && c->source_diagonal == 42u,
+          "default source PQ/diagonal mismatch");
+    CHECK(parsed->num_ext_blocks == 0, "expected 0 ext blocks when dm_present=0");
+
+    av_free(parsed);
+    return 0;
+}
+
 int main(void)
 {
     int fd_before = count_open_fds();
+    CHECK(strcmp(dijun_cb1_engine_string(), "CB1 1.3") == 0, "expected CB1 1.3 engine version");
+    CHECK(test_dm_present_zero_defaults() == 0, "dm_present==0 ETSI 6.2.2 defaults failed");
     CHECK(test_all_5_profiles_rpu_and_sinks() == 0, "5-profile RPU + sinks failed");
     CHECK(test_dual_decoder_pts_sync() == 0, "dual decoder PTS sync failed");
 
@@ -481,6 +636,7 @@ int main(void)
 
     int fd_after = count_open_fds();
     CHECK(fd_before == fd_after, "fd leak detected: before=%d after=%d", fd_before, fd_after);
-    printf("PASS test_cb1_profiles_rpu (profiles=5/7-MEL/7-FEL/8.1/8.4, rpu_crc32=OK, dual_sync=OK, tsan_8t=OK, fd_delta=0)\n");
+    printf("PASS test_cb1_profiles_rpu (engine=%s, dm_present0=OK, profiles=5/7-MEL/7-FEL/8.1/8.4, rpu_crc32=OK, dual_sync=OK, tsan_8t=OK, fd_delta=0)\n",
+           dijun_cb1_engine_string());
     return 0;
 }

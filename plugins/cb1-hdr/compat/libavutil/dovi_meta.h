@@ -1,5 +1,5 @@
 /* SPDX-License-Identifier: LGPL-2.1-or-later */
-/* Matched FFmpeg 9.0 + CB1 ffmpeg-9900-02-libavutil__dovi_meta.h.patch ABI header */
+/* Matched FFmpeg 9.0.2 + CB1 1.3 libavutil/dovi_meta.h ABI header */
 #ifndef AVUTIL_DOVI_META_H
 #define AVUTIL_DOVI_META_H
 

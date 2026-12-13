@@ -4,7 +4,7 @@ CC ?= clang
 .PHONY: all test test-sanitizers hygiene clean
 
 hygiene:
-	python3 scripts/check_hygiene.py
+	python3 -B scripts/check_hygiene.py
 
 all:
 	$(MAKE) -C plugins/cb1-hdr CC=$(CC) SINK=generic all

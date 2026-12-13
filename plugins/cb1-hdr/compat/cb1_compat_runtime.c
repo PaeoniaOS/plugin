@@ -1,5 +1,5 @@
 /* SPDX-License-Identifier: LGPL-2.1-or-later */
-/* Minimal matched FFmpeg 9.0 + libplacebo 7.372.0 runtime shim for CB1 dvbridge_core on dijun ARM64.
+/* Minimal matched FFmpeg 9.0.2 + libplacebo 7.387.0 runtime shim for CB1 1.3 dvbridge_core on dijun ARM64.
  * Strictly zero abort(), zero assert(), zero fchmod(), zero emutls. */
 #include <libavutil/dovi_meta.h>
 #include <libavutil/mem.h>

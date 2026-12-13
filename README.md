@@ -21,8 +21,6 @@ Machine-readable catalog: [`registry/plugins.json`](registry/plugins.json).
 
 ## Quick Start
 
-Verify repository hygiene and build/test all plugins (`SINK=generic` and `SINK=xring-o1`, plus `ASan/UBSan/LSan` and `TSan` suites):
-
 ```bash
 make hygiene
 make all

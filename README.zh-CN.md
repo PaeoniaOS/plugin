@@ -21,8 +21,6 @@
 
 ## 快速构建与验证
 
-执行合规自检、双模式编译（`SINK=generic` + `SINK=xring-o1`）及消毒器测试（`Normal` / `ASan+UBSan+LSan` / `TSan`）：
-
 ```bash
 make hygiene
 make all
