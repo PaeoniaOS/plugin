@@ -1,13 +1,16 @@
 /* SPDX-License-Identifier: GPL-2.0-or-later */
-/* SoC-agnostic test suite for plugins/cb1-hdr (SINK=generic & SINK=xring-o1):
- * Verifies ETSI GS CCM 001 V1.1.1 64 reference vectors, RPU NAL_UNSPEC62
- * round-trip synthesis/parsing, P010 pack/unpack, and ESSL 3.10 GLSL generation
+/* SoC-agnostic test suite for ohos-cb1-hdr (SINK=generic & SINK=xring-o1):
+ * Verifies CB1 1.3 engine identity, ETSI GS CCM 001 V1.1.1 64 reference vectors,
+ * RPU NAL_UNSPEC62 round-trip synthesis/parsing, dm_present==0 ETSI 6.2.2 default
+ * matrix/offset parity (CroqueMr/FFmpeg @ 69044a98), and ESSL 3.10 GLSL generation
  * without linking any SoC-specific hardware sink backend.
  */
 #define _POSIX_C_SOURCE 200809L
 #include "uniohos_cb1_hdr.h"
 #include "etsi_ccm001_vectors.h"
 
+#include <libavutil/bswap.h>
+#include <libavutil/crc.h>
 #include <math.h>
 #include <stdint.h>
 #include <stdio.h>
@@ -20,6 +23,112 @@
         return 1; \
     } \
 } while (0)
+
+typedef struct g_bw {
+    uint8_t *buf;
+    size_t cap;
+    size_t bit_pos;
+} g_bw_t;
+
+static void gbw_bits(g_bw_t *bw, unsigned n, uint64_t val)
+{
+    for (unsigned i = 0; i < n; i++) {
+        uint8_t bit = (uint8_t)((val >> (n - 1u - i)) & 1ULL);
+        size_t pos = bw->bit_pos++;
+        if ((pos >> 3) < bw->cap) {
+            if ((pos & 7u) == 0u) bw->buf[pos >> 3] = 0u;
+            bw->buf[pos >> 3] |= (uint8_t)(bit << (7u - (pos & 7u)));
+        }
+    }
+}
+
+static void gbw_ue(g_bw_t *bw, uint64_t val)
+{
+    uint64_t code = val + 1ULL;
+    unsigned bits = 0u;
+    for (uint64_t tmp = code; tmp > 0ULL; tmp >>= 1) bits++;
+    for (unsigned i = 1u; i < bits; i++) gbw_bits(bw, 1u, 0ULL);
+    gbw_bits(bw, bits, code);
+}
+
+static void gbw_se(g_bw_t *bw, int64_t val)
+{
+    uint64_t mapped = (val > 0) ? (uint64_t)(2 * val - 1) : (uint64_t)(-2 * val);
+    gbw_ue(bw, mapped);
+}
+
+static size_t synth_dm_absent_nal62(uint8_t *out, size_t out_cap)
+{
+    uint8_t rbsp[256];
+    memset(rbsp, 0, sizeof(rbsp));
+    rbsp[0] = 0x19u;
+    g_bw_t bw = { .buf = rbsp + 1u, .cap = sizeof(rbsp) - 8u, .bit_pos = 0u };
+
+    gbw_bits(&bw, 6u, 2u);
+    gbw_bits(&bw, 11u, 18u);
+    gbw_bits(&bw, 4u, 2u);
+    gbw_bits(&bw, 4u, 0u);
+    gbw_bits(&bw, 1u, 1u);
+    gbw_bits(&bw, 1u, 0u);
+    gbw_bits(&bw, 2u, 0u);
+    gbw_ue(&bw, 23u);
+    gbw_bits(&bw, 2u, 1u);
+    gbw_bits(&bw, 1u, 0u);
+    gbw_ue(&bw, 2u);
+    gbw_ue(&bw, 2u);
+    gbw_ue(&bw, 4u);
+    gbw_bits(&bw, 1u, 0u);
+    gbw_bits(&bw, 3u, 0u);
+    gbw_bits(&bw, 1u, 0u);
+    gbw_bits(&bw, 1u, 1u); /* disable_residual_flag = 1 */
+    gbw_bits(&bw, 1u, 0u); /* dm_present = 0 */
+    gbw_bits(&bw, 1u, 0u);
+    gbw_ue(&bw, 0u);
+    gbw_ue(&bw, 0u);
+    gbw_ue(&bw, 0u);
+    for (int c = 0; c < 3; c++) {
+        gbw_ue(&bw, 0u);
+        gbw_bits(&bw, 10u, 0u);
+        gbw_bits(&bw, 10u, 1023u);
+    }
+    gbw_ue(&bw, 0u);
+    gbw_ue(&bw, 0u);
+    for (int c = 0; c < 3; c++) {
+        gbw_ue(&bw, 0u);
+        gbw_ue(&bw, 0u);
+        gbw_bits(&bw, 1u, 0u);
+        gbw_se(&bw, 0);
+        gbw_bits(&bw, 23u, 0u);
+        gbw_se(&bw, 1);
+        gbw_bits(&bw, 23u, 0u);
+    }
+    while ((bw.bit_pos & 7u) != 0u) gbw_bits(&bw, 1u, 0u);
+
+    size_t plen = bw.bit_pos >> 3;
+    const AVCRC *tbl = av_crc_get_table(AV_CRC_32_IEEE);
+    uint32_t crc = av_bswap32(av_crc(tbl, UINT32_MAX, rbsp + 1u, plen));
+    size_t rlen = 1u + plen;
+    rbsp[rlen++] = (uint8_t)(crc >> 24);
+    rbsp[rlen++] = (uint8_t)(crc >> 16);
+    rbsp[rlen++] = (uint8_t)(crc >> 8);
+    rbsp[rlen++] = (uint8_t)(crc & 0xFFu);
+    rbsp[rlen++] = 0x80u;
+
+    size_t pos = 0u;
+    if (out_cap < rlen + 16u) return 0u;
+    out[pos++] = 0x00u; out[pos++] = 0x00u; out[pos++] = 0x00u; out[pos++] = 0x01u;
+    out[pos++] = 0x7Cu; out[pos++] = 0x01u;
+    int zc = 0;
+    for (size_t i = 0; i < rlen; i++) {
+        if (zc == 2 && rbsp[i] <= 3u) {
+            out[pos++] = 0x03u;
+            zc = 0;
+        }
+        out[pos++] = rbsp[i];
+        zc = (rbsp[i] == 0u) ? (zc + 1) : 0;
+    }
+    return pos;
+}
 
 static void fill_bt2020_color(AVDOVIColorMetadata *c)
 {
@@ -44,6 +153,10 @@ static void fill_bt2020_color(AVDOVIColorMetadata *c)
 
 int main(void)
 {
+    CHECK(strcmp(dijun_cb1_engine_string(), "CB1 1.3") == 0, "expected CB1 1.3 engine version");
+    CHECK(strcmp(cb1_circuit_version(CB1_SDR_HDR10), "CB1-SDRHDR10.1.0") == 0, "CB1 1.3 CB1_SDR_HDR10 version");
+    CHECK(strcmp(cb1_circuit_version(CB1_SDR_DV), "CB1-SDRDVR.1.1") == 0, "CB1 1.3 CB1_SDR_DV version");
+
     const size_t nvec = sizeof(etsi_ccm001_vectors) / sizeof(etsi_ccm001_vectors[0]);
     for (size_t i = 0; i < nvec; i++) {
         const struct etsi_ccm001_vector *v = &etsi_ccm001_vectors[i];
@@ -101,6 +214,79 @@ int main(void)
         CHECK(got == v->expected, "ETSI vector mismatch");
     }
 
+    /* Verify dm_present == 0 ETSI GS CCM 001 clause 6.2.2 default matrix & offsets
+     * plus clean downstream boundary behavior across CB1 core & synthesizer. */
+    uint8_t dm0_nal[512];
+    size_t dm0_len = synth_dm_absent_nal62(dm0_nal, sizeof(dm0_nal));
+    CHECK(dm0_len > 16u, "synth_dm_absent_nal62");
+    AVDOVIMetadata *dm0_parsed = NULL;
+    size_t dm0_bytes = 0;
+    dijun_hdr_profile_t dm0_prof = DIJUN_HDR_PROFILE_UNKNOWN;
+    CHECK(dijun_cb1_parse_rpu_nal62(dm0_nal, dm0_len, &dm0_parsed, &dm0_bytes, &dm0_prof), "parse dm_present==0");
+    CHECK(dm0_prof == DIJUN_HDR_PROFILE_8_1, "dm_present==0 expected Profile 8.1");
+    CHECK(dm0_parsed->num_ext_blocks == 0, "dm_present==0 expected 0 ext blocks");
+    const AVDOVIColorMetadata *dc = av_dovi_get_color(dm0_parsed);
+    static const int16_t exp_ycc[9] = {9575, 0, 14742, 9575, -1754, -4383, 9575, 17372, 0};
+    static const int16_t exp_lms[9] = {5845, 9702, 837, 2568, 12256, 1561, 0, 679, 15705};
+    for (int i = 0; i < 9; i++) {
+        CHECK(dc->ycc_to_rgb_matrix[i].num == exp_ycc[i] && dc->ycc_to_rgb_matrix[i].den == 8192,
+              "dm_present==0 default ycc_to_rgb_matrix mismatch");
+        CHECK(dc->rgb_to_lms_matrix[i].num == exp_lms[i] && dc->rgb_to_lms_matrix[i].den == 16384,
+              "dm_present==0 default rgb_to_lms_matrix mismatch");
+    }
+    CHECK(dc->ycc_to_rgb_offset[0].num == 1 && dc->ycc_to_rgb_offset[0].den == 16, "dm_present==0 offset[0] != 1/16");
+    CHECK(dc->ycc_to_rgb_offset[1].num == 1 && dc->ycc_to_rgb_offset[1].den == 2, "dm_present==0 offset[1] != 1/2");
+    CHECK(dc->ycc_to_rgb_offset[2].num == 1 && dc->ycc_to_rgb_offset[2].den == 2, "dm_present==0 offset[2] != 1/2");
+    CHECK(dc->signal_eotf == 39322u && dc->signal_bit_depth == 14u, "dm_present==0 default signal EOTF/depth mismatch");
+    CHECK(dc->source_min_pq == 62u && dc->source_max_pq == 3696u, "dm_present==0 default source PQ bounds mismatch");
+
+    /* Downstream CB1 contract checks for dm_present == 0 (no L1/L2/L5/L6 & non-PQ default EOTF):
+     * - cb1_master_reference_map must cleanly return CB1_MASTER_UNSUPPORTED
+     * - dvbridge_prepare_output must cleanly return NULL (requires ext blocks)
+     * - cmv4_tonemap_rgb must stay finite and safe
+     * - synthesize -> parse round-trip must preserve negative green chroma matrix & offsets */
+    struct pl_cb1_dovi_reference dm0_ref;
+    CHECK(cb1_master_reference_map(&dm0_ref, dm0_parsed, dm0_bytes, false) == CB1_MASTER_UNSUPPORTED,
+          "dm_present==0 master_reference_map expected CB1_MASTER_UNSUPPORTED");
+    struct dvbridge_context *dm0_ctx = dvbridge_create();
+    CHECK(dm0_ctx != NULL, "dvbridge_create for dm0");
+    struct dvbridge_geometry dm0_geom = {
+        .source_width = 128, .source_height = 64,
+        .x = 0, .y = 0, .width = 128, .height = 64,
+        .target_width = 128, .target_height = 64
+    };
+    CHECK(dvbridge_prepare_output(dm0_ctx, dm0_parsed, dm0_bytes, 0.04, dm0_geom, false, true) == NULL,
+          "dm_present==0 dvbridge_prepare_output expected NULL");
+    dvbridge_destroy(dm0_ctx);
+
+    dijun_hdr_tonemap_cfg_t dm0_tm_cfg = {
+        .target_peak_nits = 1000.0, .target_black_nits = 0.0,
+        .target_gamut = DVBRIDGE_GAMUT_BT2020,
+        .enable_cmv29_l2 = true, .enable_cmv40_l3_l8 = true
+    };
+    double dm0_in[3] = {0.5, 0.5, 0.5}, dm0_out[3] = {0.0, 0.0, 0.0};
+    bool dm0_cm4 = true;
+    CHECK(dijun_cb1_cmv4_tonemap_rgb(dm0_parsed, dm0_bytes, &dm0_tm_cfg, dm0_in, dm0_out, &dm0_cm4),
+          "dm_present==0 tonemap_rgb failed");
+    CHECK(!dm0_cm4 && isfinite(dm0_out[0]) && isfinite(dm0_out[1]) && isfinite(dm0_out[2]),
+          "dm_present==0 tonemap_rgb output invalid");
+
+    uint8_t dm0_resynth[512];
+    size_t dm0_resynth_len = dijun_cb1_synthesize_rpu_nal62(dm0_parsed, dm0_bytes, dm0_resynth, sizeof(dm0_resynth));
+    CHECK(dm0_resynth_len > 16u, "dm_present==0 re-synthesize failed");
+    AVDOVIMetadata *dm0_rt = NULL;
+    size_t dm0_rt_bytes = 0;
+    CHECK(dijun_cb1_parse_rpu_nal62(dm0_resynth, dm0_resynth_len, &dm0_rt, &dm0_rt_bytes, NULL),
+          "dm_present==0 round-trip parse failed");
+    const AVDOVIColorMetadata *dc_rt = av_dovi_get_color(dm0_rt);
+    CHECK(dc_rt->ycc_to_rgb_matrix[4].num == -1754 && dc_rt->ycc_to_rgb_matrix[5].num == -4383,
+          "dm_present==0 round-trip green chroma sign lost");
+    CHECK(dc_rt->ycc_to_rgb_offset[0].num == 1 && dc_rt->ycc_to_rgb_offset[0].den == 16 &&
+          dc_rt->ycc_to_rgb_offset[1].num == 1 && dc_rt->ycc_to_rgb_offset[1].den == 2,
+          "dm_present==0 round-trip offsets lost");
+    av_free(dm0_rt);
+    av_free(dm0_parsed);
+
     size_t mbytes = 0;
     AVDOVIMetadata *m = av_dovi_metadata_alloc(&mbytes);
     CHECK(m != NULL, "alloc rpu meta");
@@ -147,6 +333,7 @@ int main(void)
 
     av_free(parsed);
     av_free(m);
-    printf("PASS test_cb1_generic_core (etsi_vectors=64/64, rpu_nal62=OK, essl310=%zuB)\n", glen);
+    printf("PASS test_cb1_generic_core (engine=%s, etsi_vectors=64/64, dm_present0=OK, rpu_nal62=OK, essl310=%zuB)\n",
+           dijun_cb1_engine_string(), glen);
     return 0;
 }

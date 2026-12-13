@@ -27,7 +27,10 @@
       "upstream": {
         "name": "CroqueMr/libreelec-CB1",
         "url": "https://github.com/CroqueMr/libreelec-CB1",
-        "revision": "ea305d1"
+        "release_tag": "R1.4.1",
+        "cb1_version": "1.3",
+        "revision": "5c84149",
+        "full_revision": "5c8414969b9ba46a0a528d80e154d89eebba6119"
       }
     }
   ]

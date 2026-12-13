@@ -602,6 +602,40 @@ bool dijun_cb1_parse_rpu_nal62(const uint8_t *nal_buf,
                 return false;
             }
         }
+    } else {
+        /* ETSI GS CCM 001 clause 6.2.2 defaults (CroqueMr/FFmpeg @ 69044a98):
+         * negative green-row chroma terms (-1754, -4383) and offsets (1/16, 1/2, 1/2). */
+        static const int16_t default_ycc_to_rgb[9] = {
+             9575,     0, 14742,
+             9575, -1754, -4383,
+             9575, 17372,     0,
+        };
+        static const int16_t default_rgb_to_lms[9] = {
+             5845,  9702,   837,
+             2568, 12256,  1561,
+                0,   679, 15705,
+        };
+        col->dm_metadata_id = 0u;
+        col->scene_refresh_flag = 0u;
+        for (int i = 0; i < 9; i++) {
+            col->ycc_to_rgb_matrix[i] = (AVRational){default_ycc_to_rgb[i], 8192};
+            col->rgb_to_lms_matrix[i] = (AVRational){default_rgb_to_lms[i], 16384};
+        }
+        col->ycc_to_rgb_offset[0] = (AVRational){1, 16};
+        col->ycc_to_rgb_offset[1] = (AVRational){1, 2};
+        col->ycc_to_rgb_offset[2] = (AVRational){1, 2};
+        col->signal_eotf            = 39322u;
+        col->signal_eotf_param0     = 15867u;
+        col->signal_eotf_param1     = 228u;
+        col->signal_eotf_param2     = 1383604u;
+        col->signal_bit_depth       = 14u;
+        col->signal_color_space     = 0u;
+        col->signal_chroma_format   = 0u;
+        col->signal_full_range_flag = 1u;
+        col->source_min_pq          = 62u;
+        col->source_max_pq          = 3696u;
+        col->source_diagonal        = 42u;
+        m->num_ext_blocks           = 0;
     }
 
     br_align_byte(&br);

@@ -5,19 +5,21 @@
   "license": "GPL-2.0-or-later",
   "license_file": "LICENSE",
   "notice_file": "NOTICE",
+  "soname": "libuniohos_cb1_hdr.so",
   "sinks": {
     "generic": {
       "description": "Platform-agnostic ETSI GS CCM 001 V1.1.1 FEL engine, native RPU parser/sync, and ESSL 3.10 GLSL generator",
       "make_args": [
         "SINK=generic"
-      ]
+      ],
+      "target_install_path": "/vendor/lib64/libuniohos_cb1_hdr.so"
     },
     "xring-o1": {
       "description": "Includes XRING O1 DSI-1 Peak HDR (P010/AB30) and DP-1 Alt-Mode 12-bit tunnel output sink",
       "make_args": [
         "SINK=xring-o1"
       ],
-      "target_install_path": "/vendor/lib64/libdijun_cb1_dyn_hdr.so"
+      "target_install_path": "/vendor/lib64/libuniohos_cb1_hdr.so"
     }
   }
 }
