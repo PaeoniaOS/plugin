@@ -1,8 +1,8 @@
-UniOHOS Plugin Collection - Multi-License Notice (Mere Aggregation)
+PaeoniaOS Plugin Collection - Multi-License Notice (Mere Aggregation)
 ===================================================================
 
-This repository (`UniOHOS/plugin`) is a multi-license collection of independent,
-separately compiled optional plugins for the UniOHOS / OpenHarmony ecosystem.
+This repository (`PaeoniaOS/plugin`) is a multi-license collection of independent,
+separately compiled optional plugins for the PaeoniaOS / OpenHarmony ecosystem.
 
 1. Repository Scaffolding, Registry, and Build Harness (`Apache-2.0`)
    ------------------------------------------------------------------
