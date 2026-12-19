@@ -1,8 +1,8 @@
 [English](README.md) | **简体中文**
 
-# `cb1-hdr` -- CB1 动态 HDR 处理插件（`GPL-2.0-or-later`）
+# `cb1-hdr`：CB1 动态 HDR 处理插件（`GPL-2.0-or-later`）
 
-面向 PaeoniaOS / OpenHarmony AArch64 平台的独立 C11 动态 HDR 重建、零依赖 RPU 码流解析与 ESSL 3.10 着色器生成插件，核心基于开源项目 [`CroqueMr/CB1`](https://github.com/CroqueMr/CB1)（`5c84149`, `CB1 1.3`，锚定 [`CroqueMr/libreelec-CB1`](https://github.com/CroqueMr/libreelec-CB1) `R1.4.1`）。
+面向 PaeoniaOS / OpenHarmony AArch64 平台的独立 C11 动态 HDR 重建、零依赖 RPU 码流解析与 ESSL 3.10 着色器生成插件，核心基于开源项目 [`CroqueMr/CB1`](https://github.com/CroqueMr/CB1)（`5c84149`、`CB1 1.3`，锚定 [`CroqueMr/libreelec-CB1`](https://github.com/CroqueMr/libreelec-CB1) `R1.4.1`）。
 
 ## 可插拔后端模式（`SINK=generic | xring-o1`）
 
@@ -20,4 +20,4 @@ make SINK=xring-o1 all test test-sanitizers
 
 ## 开源协议与溯源
 
-本插件采用 `GPL-2.0-or-later`（见 [LICENSE](LICENSE)），`compat/` 保留 `LGPL-2.1-or-later` 声明，完整上游归属见 [NOTICE](NOTICE)、[LICENSES/](LICENSES/) 与 [third_party/libreelec-cb1/PROVENANCE.md](third_party/libreelec-cb1/PROVENANCE.md)。
+本插件采用 `GPL-2.0-or-later`（见 [LICENSE](LICENSE)），`compat/` 保留 `LGPL-2.1-or-later` 声明，完整上游归属见 [NOTICE](NOTICE)、[LICENSES/](LICENSES/) 与 [third_party/libreelec-cb1/PROVENANCE.zh-CN.md](third_party/libreelec-cb1/PROVENANCE.zh-CN.md)。

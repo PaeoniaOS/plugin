@@ -29,11 +29,11 @@
 
 1. Create `plugins/<plugin-id>/` with its own `plugin.json`, `LICENSE`, `README.md`, `README.zh-CN.md`, `Makefile`, and host-runnable `tests/`.
 2. Register the plugin entry in [`registry/plugins.json`](registry/plugins.json) (external repositories are supported via `external_repo`).
-3. Ensure `make hygiene && make all && make test` passes cleanly with DCO 1.1 `Signed-off-by` commits.
+3. Ensure `make hygiene && make all && make test` passes with DCO 1.1 `Signed-off-by` commits.
 
 ---
 
-## 3. Quick Start (30-Second Build & Sanitizer Tests)
+## 3. Quick Start (Build & Sanitizer Tests)
 
 ```bash
 make hygiene
@@ -50,7 +50,7 @@ make -C plugins/cb1-hdr SINK=generic all test
 
 ---
 
-## 4. Upstream & Downstream Ecosystem
+## 4. Related Repositories
 
 - **Official Documentation Portal**: [Plugins Architecture & Guide](https://paeoniaos.github.io/docs/tools/plugins)
 - **Host Core & Silicon Consumer**: [`PaeoniaOS/core`](https://github.com/PaeoniaOS/core) and [`PaeoniaOS-Devices/xiaomi-xring-o1-bsp`](https://github.com/PaeoniaOS-Devices/xiaomi-xring-o1-bsp)
