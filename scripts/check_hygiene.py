@@ -171,7 +171,7 @@ def main() -> int:
         if not rev.strip():
             continue
         body = subprocess.check_output(["git", "-C", str(ROOT), "show", "-s", "--format=%B", rev], text=True)
-        if "Signed-off-by:" not in body:
+        if not re.search(r"^Signed-off-by:[ \t]+.+[ \t]+<[^<>\s@]+@[^<>\s@.]+(?:\.[^<>\s@.]+)+>[ \t\r]*$", body, re.M):
             errors.append(f"missing DCO Signed-off-by in commit {rev[:12]}")
 
     if errors:

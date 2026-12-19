@@ -5,7 +5,7 @@
 - **发布锚点**：`https://github.com/CroqueMr/libreelec-CB1` 标签 `R1.4.1`
 - **CB1 源码仓库**：`https://github.com/CroqueMr/CB1`
 - **锁定提交**：`5c84149`（`5c8414969b9ba46a0a528d80e154d89eebba6119`，`CB1 1.3`）
-- **收录范围**：仅保留 `cb1-hdr` 所需的 `CB1/src/` 下精确 16 个 `GPL-2.0-or-later` 核心源文件，不含任何 `GPL-3.0` 测试预言机或闭源二进制。
+- **收录范围**：仅保留 `cb1-hdr` 所需的 `CB1/src/` 下精确 16 个 `GPL-2.0-or-later` 核心源文件，不含任何 `GPL-3.0` 参考测试基准或闭源二进制。
 
 | 文件名 | SPDX 许可证 | SHA-256 前缀 | 状态 |
 | --- | --- | --- | --- |
