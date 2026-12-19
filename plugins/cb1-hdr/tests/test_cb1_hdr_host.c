@@ -1,5 +1,5 @@
 /* SPDX-License-Identifier: GPL-2.0-or-later */
-/* Host ASan+UBSan+LSan and TSan Verification Suite for UniOHOS cb1-hdr plugin
+/* Host ASan+UBSan+LSan and TSan Verification Suite for PaeoniaOS cb1-hdr plugin
  * Verifies:
  *   1. All 64 independent ETSI GS CCM 001 V1.1.1 etsi_ccm001_vectors[] (0 LSB exact)
  *   2. Synthetic Profile 7 Full FEL (P010 BL + half-res EL + Poly/MMR + Annex B) <= 1 LSB (0 LSB)

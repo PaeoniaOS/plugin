@@ -1,13 +1,13 @@
 **English** | [简体中文](README.zh-CN.md)
 
-# UniOHOS/plugin
+# PaeoniaOS/plugin
 
-[![CI](https://github.com/UniOHOS/plugin/actions/workflows/ci.yml/badge.svg)](https://github.com/UniOHOS/plugin/actions/workflows/ci.yml) [![Latest Release](https://img.shields.io/github/v/release/UniOHOS/plugin?include_prereleases&label=Release)](https://github.com/UniOHOS/plugin/releases) [![License: Multi-license](https://img.shields.io/badge/License-Multi--license-2563eb)](LICENSE) [![Docs Portal](https://img.shields.io/badge/Docs-UniOHOS_Portal-0A59F7)](https://uniohos.github.io/docs/tools/plugins)
+[![CI](https://github.com/PaeoniaOS/plugin/actions/workflows/ci.yml/badge.svg)](https://github.com/PaeoniaOS/plugin/actions/workflows/ci.yml) [![Latest Release](https://img.shields.io/github/v/release/PaeoniaOS/plugin?include_prereleases&label=Release)](https://github.com/PaeoniaOS/plugin/releases) [![License: Multi-license](https://img.shields.io/badge/License-Multi--license-23644C)](LICENSE) [![Docs Portal](https://img.shields.io/badge/Docs-PaeoniaOS_Portal-D62846)](https://paeoniaos.github.io/docs/tools/plugins)
 
-**Optional Multi-License Plugin Collection for OpenHarmony / UniOHOS**
+**Optional Multi-License Plugin Collection for OpenHarmony / PaeoniaOS**
 
-> **Official Documentation**: [Plugin Ecosystem Guide — UniOHOS Docs Portal](https://uniohos.github.io/docs/tools/plugins)  
-> **Early Development & Compliance**: UniOHOS is under active development and interfaces may change. Public repositories contain source code, recipes, and documentation only (no proprietary firmware or prebuilt commercial images); see [`LEGAL.md`](https://github.com/UniOHOS/.github/blob/main/LEGAL.md) for full compliance and non-affiliation terms.
+> **Official Documentation**: [Plugin Ecosystem Guide — PaeoniaOS Docs Portal](https://paeoniaos.github.io/docs/tools/plugins)  
+> **Early Development & Compliance**: PaeoniaOS is under active development and interfaces may change. Public repositories contain source code, recipes, and documentation only (no proprietary firmware or prebuilt commercial images); see [`LEGAL.md`](https://github.com/PaeoniaOS/.github/blob/main/LEGAL.md) for full compliance and non-affiliation terms.
 
 ---
 
@@ -22,7 +22,7 @@
 
 ## 2. Licensing & Runtime Boundary
 
-- **Repository-Level Mere Aggregation (`GPLv2 Section 2`)**: Top-level scaffolding, `Makefile`, `scripts/`, and `registry/plugins.json` are `Apache-2.0`. Each plugin under `plugins/<id>/` is built independently under its own `LICENSE` and `plugin.json` without changing the `Apache-2.0` license of `UniOHOS/core` or device BSP repositories in source form.
+- **Repository-Level Mere Aggregation (`GPLv2 Section 2`)**: Top-level scaffolding, `Makefile`, `scripts/`, and `registry/plugins.json` are `Apache-2.0`. Each plugin under `plugins/<id>/` is built independently under its own `LICENSE` and `plugin.json` without changing the `Apache-2.0` license of `PaeoniaOS/core` or device BSP repositories in source form.
 - **Runtime Combination**: If a `GPL-2.0-or-later` plugin (such as `cb1-hdr`) is dynamically loaded (`dlopen`) into an `Apache-2.0` host process, the combined runtime work must satisfy `GPL-3.0-or-later` (compatible with `Apache-2.0` via the "or later" clause). To keep a host process strictly `Apache-2.0`, run the plugin's standalone CLI over out-of-process IPC or omit the optional plugin.
 
 ### Contributing a New Plugin
@@ -52,14 +52,14 @@ make -C plugins/cb1-hdr SINK=generic all test
 
 ## 4. Upstream & Downstream Ecosystem
 
-- **Official Documentation Portal**: [Plugins Architecture & Guide](https://uniohos.github.io/docs/tools/plugins)
-- **Host Core & Silicon Consumer**: [`UniOHOS/core`](https://github.com/UniOHOS/core) and [`UniOHOS-Devices/xiaomi-xring-o1-bsp`](https://github.com/UniOHOS-Devices/xiaomi-xring-o1-bsp)
-- **Compliance Guidelines**: [`UniOHOS/.github/LEGAL.md`](https://github.com/UniOHOS/.github/blob/main/LEGAL.md)
+- **Official Documentation Portal**: [Plugins Architecture & Guide](https://paeoniaos.github.io/docs/tools/plugins)
+- **Host Core & Silicon Consumer**: [`PaeoniaOS/core`](https://github.com/PaeoniaOS/core) and [`PaeoniaOS-Devices/xiaomi-xring-o1-bsp`](https://github.com/PaeoniaOS-Devices/xiaomi-xring-o1-bsp)
+- **Compliance Guidelines**: [`PaeoniaOS/.github/LEGAL.md`](https://github.com/PaeoniaOS/.github/blob/main/LEGAL.md)
 
 ---
 
 ## 5. License & Compliance
 
 - See [`LICENSE`](LICENSE) and [`NOTICE`](NOTICE) for repository-wide multi-license details and upstream attributions.
-- **Compliance & Contributing**: Source and configuration only (zero proprietary binaries); commits require DCO 1.1 sign-off (`git commit -s`). See [`LEGAL.md`](https://github.com/UniOHOS/.github/blob/main/LEGAL.md) and [`CONTRIBUTING.md`](https://github.com/UniOHOS/.github/blob/main/CONTRIBUTING.md).
+- **Compliance & Contributing**: Source and configuration only (zero proprietary binaries); commits require DCO 1.1 sign-off (`git commit -s`). See [`LEGAL.md`](https://github.com/PaeoniaOS/.github/blob/main/LEGAL.md) and [`CONTRIBUTING.md`](https://github.com/PaeoniaOS/.github/blob/main/CONTRIBUTING.md).
 - **Non-Affiliation**: Independent open-source community, not affiliated with any silicon or device vendor; brand names are used solely for hardware compatibility identification.

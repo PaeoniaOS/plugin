@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "repository": "UniOHOS/plugin",
+  "repository": "PaeoniaOS/plugin",
   "plugins": [
     {
       "id": "cb1-hdr",

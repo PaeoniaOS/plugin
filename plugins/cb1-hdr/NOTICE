@@ -1,5 +1,5 @@
-UniOHOS Plugin: cb1-hdr
-Copyright (c) 2026 UniOHOS Contributors
+PaeoniaOS Plugin: cb1-hdr
+Copyright (c) 2026 PaeoniaOS Contributors
 
 Plugin License: GNU General Public License v2.0 or later (SPDX: GPL-2.0-or-later).
 
@@ -15,6 +15,6 @@ Plugin License: GNU General Public License v2.0 or later (SPDX: GPL-2.0-or-later
    - Minimal FFmpeg 9.0.2 libavutil/dovi_meta.h and libplacebo 7.387.0 ABI shims.
 
 3. Non-Affiliation
-   - Zero proprietary SDKs or closed-source binaries are included. UniOHOS is not
+   - Zero proprietary SDKs or closed-source binaries are included. PaeoniaOS is not
      affiliated with or endorsed by any third-party dynamic HDR licensor, Huawei,
      OpenAtom, Xiaomi, or Arm.

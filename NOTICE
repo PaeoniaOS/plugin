@@ -1,5 +1,5 @@
-UniOHOS/plugin
-Copyright (c) 2026 UniOHOS Contributors
+PaeoniaOS/plugin
+Copyright (c) 2026 PaeoniaOS Contributors
 
 Repository harness & registry license: Apache-2.0 (LICENSES/Apache-2.0.txt)
 
@@ -16,6 +16,6 @@ Included Independent Plugins:
 
 Non-Affiliation:
 ----------------
-UniOHOS is an independent, non-profit open-source community and is not affiliated
+PaeoniaOS is an independent, non-profit open-source community and is not affiliated
 with or endorsed by any third-party dynamic HDR licensor, Huawei, OpenAtom
 Foundation, Xiaomi, or Arm.

@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: Apache-2.0
-"""Public CI hygiene and multi-license boundary gate for UniOHOS/plugin."""
+"""Public CI hygiene and multi-license boundary gate for PaeoniaOS/plugin."""
 from __future__ import annotations
 
 import json
@@ -25,7 +25,7 @@ BAT_EXTS = {".bat", ".cmd"}
 ALLOWED_IMAGE_PREFIXES = ("docs/", "brand/", "assets/")
 
 FORBIDDEN_TEXT_PATTERNS = [
-    ("host_home", re.compile(r"(?<![A-Za-z0-9_./-])/home/(?!(?:runner|ubuntu|user|debian|uniohos|builder|dev|yourname)(?![A-Za-z0-9._-])|<)[A-Za-z0-9._-]+/")),
+    ("host_home", re.compile(r"(?<![A-Za-z0-9_./-])/home/(?!(?:runner|ubuntu|user|debian|paeonia|paeoniaos|uniohos|builder|dev|yourname)(?![A-Za-z0-9._-])|<)[A-Za-z0-9._-]+/")),
     ("macos_users", re.compile(r"(?<![A-Za-z0-9_./-])/Users/(?!(?:runner|user|yourname|currentUser)(?![A-Za-z0-9._-])|<)[A-Za-z0-9._-]+/")),
     ("priv_key", re.compile(r"-----BEGIN (?:RSA |EC |DSA |OPENSSH |PGP )?PRIVATE KEY-----")),
     ("stale_so_name", re.compile(r"libdijun_cb1_(?:dyn_hdr|dovi)\.so")),
@@ -178,7 +178,7 @@ def main() -> int:
         for e in errors:
             print(f"[FAIL] {e}", file=sys.stderr)
         return 1
-    print(f"[PASS] UniOHOS/plugin hygiene & multi-license gate passed ({checked} files, 0 binaries, 0 leaks)")
+    print(f"[PASS] PaeoniaOS/plugin hygiene & multi-license gate passed ({checked} files, 0 binaries, 0 leaks)")
     return 0
 
 
