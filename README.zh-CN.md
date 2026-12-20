@@ -36,7 +36,6 @@
 ## 3. 快速上手（构建与 Sanitizer 验证）
 
 ```bash
-make hygiene
 make all
 make test
 make test-sanitizers

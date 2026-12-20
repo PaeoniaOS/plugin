@@ -36,7 +36,6 @@
 ## 3. Quick Start (Build & Sanitizer Tests)
 
 ```bash
-make hygiene
 make all
 make test
 make test-sanitizers
