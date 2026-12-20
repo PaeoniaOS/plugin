@@ -2,7 +2,7 @@
 
 # `cb1-hdr`: CB1 Dynamic HDR Processing Plugin (`GPL-2.0-or-later`)
 
-Self-contained C11 dynamic HDR reconstruction, RPU bitstream parsing, and ESSL 3.10 GLSL generation plugin for PaeoniaOS / OpenHarmony AArch64 platforms, built on [`CroqueMr/CB1`](https://github.com/CroqueMr/CB1) (`5c84149`, `CB1 1.3`, anchored to [`CroqueMr/libreelec-CB1`](https://github.com/CroqueMr/libreelec-CB1) `R1.4.1`).
+Self-contained C11 dynamic HDR reconstruction, RPU bitstream parsing, and ESSL 3.10 GLSL generation plugin for HarmonyOS & OpenHarmony AArch64 porting (PaeoniaOS), built on [`CroqueMr/CB1`](https://github.com/CroqueMr/CB1) (`5c84149`, `CB1 1.3`, anchored to [`CroqueMr/libreelec-CB1`](https://github.com/CroqueMr/libreelec-CB1) `R1.4.1`).
 
 ## Pluggable Sink Modes (`SINK=generic | xring-o1`)
 
