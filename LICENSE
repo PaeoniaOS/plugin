@@ -2,7 +2,7 @@ PaeoniaOS Plugin Collection - Multi-License Notice (Mere Aggregation)
 ===================================================================
 
 This repository (`PaeoniaOS/plugin`) is a multi-license collection of independent,
-separately compiled optional plugins for the PaeoniaOS / OpenHarmony ecosystem.
+separately compiled optional plugins for HarmonyOS & OpenHarmony porting (PaeoniaOS).
 
 1. Repository Scaffolding, Registry, and Build Harness (`Apache-2.0`)
    ------------------------------------------------------------------
