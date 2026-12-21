@@ -2,11 +2,11 @@
 
 # PaeoniaOS/plugin
 
-[![CI](https://github.com/PaeoniaOS/plugin/actions/workflows/ci.yml/badge.svg)](https://github.com/PaeoniaOS/plugin/actions/workflows/ci.yml) [![Latest Release](https://img.shields.io/github/v/release/PaeoniaOS/plugin?include_prereleases&label=Release)](https://github.com/PaeoniaOS/plugin/releases) [![License: Multi-license](https://img.shields.io/badge/License-Multi--license-23644C)](LICENSE) [![Docs Portal](https://img.shields.io/badge/Docs-PaeoniaOS_Portal-D62846)](https://paeoniaos.github.io/docs/tools/plugins)
+[![CI](https://github.com/PaeoniaOS/plugin/actions/workflows/ci.yml/badge.svg)](https://github.com/PaeoniaOS/plugin/actions/workflows/ci.yml) [![Latest Release](https://img.shields.io/github/v/release/PaeoniaOS/plugin?include_prereleases&label=Release)](https://github.com/PaeoniaOS/plugin/releases) [![License: Multi-license](https://img.shields.io/badge/License-Multi--license-23644C)](LICENSE) [![Docs Portal](https://img.shields.io/badge/Docs-PaeoniaOS_Portal-D62846)](https://paeoniaos.com/tools/plugins)
 
 **Optional Multi-License Plugin Collection for HarmonyOS & OpenHarmony Porting (PaeoniaOS)**
 
-> **Official Documentation**: [Plugin Ecosystem Guide — PaeoniaOS Docs Portal](https://paeoniaos.github.io/docs/tools/plugins)  
+> **Official Documentation**: [Plugin Ecosystem Guide — PaeoniaOS Docs Portal](https://paeoniaos.com/tools/plugins)  
 > **Project Scope & Compliance**: **Bringing HarmonyOS to more devices.** PaeoniaOS is **not a standalone operating system**; it is an open-source project porting HarmonyOS & OpenHarmony to non-native hardware (BSP, verification, recovery, and tooling). Currently under active development with zero proprietary firmware or prebuilt commercial images hosted; see [`LEGAL.md`](https://github.com/PaeoniaOS/.github/blob/main/LEGAL.md).
 
 ---
@@ -51,7 +51,7 @@ make -C plugins/cb1-hdr SINK=generic all test
 
 ## 4. Related Repositories
 
-- **Official Documentation Portal**: [Plugins Architecture & Guide](https://paeoniaos.github.io/docs/tools/plugins)
+- **Official Documentation Portal**: [Plugins Architecture & Guide](https://paeoniaos.com/tools/plugins)
 - **Host Core & Silicon Consumer**: [`PaeoniaOS/core`](https://github.com/PaeoniaOS/core) and [`PaeoniaOS-Devices/xiaomi-xring-o1-bsp`](https://github.com/PaeoniaOS-Devices/xiaomi-xring-o1-bsp)
 - **Compliance Guidelines**: [`PaeoniaOS/.github/LEGAL.md`](https://github.com/PaeoniaOS/.github/blob/main/LEGAL.md)
 
