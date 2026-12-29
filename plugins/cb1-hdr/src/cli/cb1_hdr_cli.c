@@ -112,7 +112,7 @@ static int run_self_test(uint32_t width, uint32_t height)
     AVDOVIMetadata *m_cm4 = NULL;
     size_t m_cm4_bytes = 0;
     enum cb1_cmv40_status cm4_st = CB1_CMV40_INVALID;
-    if (!cb1_cmv40_output(&cm4_opt, m, meta_bytes, false, &m_cm4, &m_cm4_bytes, &cm4_st) ||
+    if (!cb1_cmv40_output(&cm4_opt, m, meta_bytes, false, false, &m_cm4, &m_cm4_bytes, &cm4_st) ||
         cm4_st != CB1_CMV40_APPEND || !m_cm4) {
         fprintf(stderr, "ERROR: cb1_cmv40_output failed status=%d\n", (int)cm4_st);
         av_free(m);

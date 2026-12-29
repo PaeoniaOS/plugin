@@ -1,5 +1,5 @@
 /* SPDX-License-Identifier: LGPL-2.1-or-later */
-/* Minimal matched libplacebo 7.372.0 + CB1 patches renderer header */
+/* Minimal matched libplacebo 7.387.0 + CB1 patches renderer header */
 #ifndef LIBPLACEBO_RENDERER_H
 #define LIBPLACEBO_RENDERER_H
 

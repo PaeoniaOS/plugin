@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: GPL-2.0-or-later */
 /* SoC-agnostic test suite for ohos-cb1-hdr (SINK=generic & SINK=xring-o1):
- * Verifies CB1 1.3 engine identity, ETSI GS CCM 001 V1.1.1 64 reference vectors,
+ * Verifies CB1 2.3 engine identity, ETSI GS CCM 001 V1.1.1 64 reference vectors,
  * RPU NAL_UNSPEC62 round-trip synthesis/parsing, dm_present==0 ETSI 6.2.2 default
  * matrix/offset parity (CroqueMr/FFmpeg @ 69044a98), and ESSL 3.10 GLSL generation
  * without linking any SoC-specific hardware sink backend.
@@ -153,9 +153,15 @@ static void fill_bt2020_color(AVDOVIColorMetadata *c)
 
 int main(void)
 {
-    CHECK(strcmp(dijun_cb1_engine_string(), "CB1 1.3") == 0, "expected CB1 1.3 engine version");
-    CHECK(strcmp(cb1_circuit_version(CB1_SDR_HDR10), "CB1-SDRHDR10.1.0") == 0, "CB1 1.3 CB1_SDR_HDR10 version");
-    CHECK(strcmp(cb1_circuit_version(CB1_SDR_DV), "CB1-SDRDVR.1.1") == 0, "CB1 1.3 CB1_SDR_DV version");
+    CHECK(strcmp(dijun_cb1_engine_string(), "CB1 2.3") == 0, "expected CB1 2.3 engine version");
+    CHECK(strcmp(cb1_circuit_version(CB1_SDR_HDR10), "CB1-SDRHDR10.1.0") == 0, "CB1 2.3 CB1_SDR_HDR10 version");
+    CHECK(strcmp(cb1_circuit_version(CB1_SDR_DV), "CB1-SDRDVR.1.1") == 0, "CB1 2.3 CB1_SDR_DV version");
+    CHECK(strcmp(cb1_circuit_version(CB1_SDR_LLDV), "CB1-SDRLLDV.1.2") == 0, "CB1 2.3 CB1_SDR_LLDV version");
+    CHECK(strcmp(cb1_circuit_version(CB1_HDR10_LLDV), "CB1-HDR10LLDV.1.2") == 0, "CB1 2.3 CB1_HDR10_LLDV version");
+    CHECK(strcmp(cb1_circuit_version(CB1_HDR10PLUS_LLDV), "CB1-HDR10PLLDV.1.2") == 0, "CB1 2.3 CB1_HDR10PLUS_LLDV version");
+    CHECK(strcmp(cb1_circuit_version(CB1_HLG_LLDV), "CB1-HLGLLDV.1.2") == 0, "CB1 2.3 CB1_HLG_LLDV version");
+    CHECK(strcmp(cb1_circuit_version(CB1_DV_DV_LLDV), "CB1-DVLLDV.1.5") == 0, "CB1 2.3 CB1_DV_DV_LLDV version");
+    CHECK(PL_HAVE_CB1_MASTER_REFERENCE == 2, "expected PL_HAVE_CB1_MASTER_REFERENCE == 2");
 
     const size_t nvec = sizeof(etsi_ccm001_vectors) / sizeof(etsi_ccm001_vectors[0]);
     for (size_t i = 0; i < nvec; i++) {
@@ -331,9 +337,104 @@ int main(void)
     size_t glen = dijun_cb1_generate_essl310_fel_shader(&ref, false, glsl, sizeof(glsl));
     CHECK(glen > 200u && strstr(glsl, "#version 310 es") != NULL, "generate_essl310_fel_shader");
 
+    /* CB1 2.3 API unit tests: dvbridge_mode_native_reference, dvbridge_lldv_trim_gamut,
+     * dvbridge_curve_controls_validate, dvbridge_curve_validate, dvbridge_candidate_color. */
+    CHECK(dvbridge_mode_native_reference(DVBRIDGE_MODE_MASTER_REFERENCE), "native_reference MASTER");
+    CHECK(dvbridge_mode_native_reference(DVBRIDGE_MODE_REFERENCE_COMPACT), "native_reference COMPACT");
+    CHECK(!dvbridge_mode_native_reference(DVBRIDGE_MODE_PLAYER_LED), "native_reference rejects PLAYER_LED");
+
+    const double p3_grid[6] = {174 / 256.0, 82 / 256.0, 68 / 256.0, 177 / 256.0, 38 / 256.0, 15 / 256.0};
+    const double bt2020_grid[6] = {181 / 256.0, 75 / 256.0, 44 / 256.0, 204 / 256.0, 34 / 256.0, 12 / 256.0};
+    const double custom_grid[6] = {180 / 256.0, 75 / 256.0, 44 / 256.0, 204 / 256.0, 34 / 256.0, 12 / 256.0};
+    CHECK(dvbridge_lldv_trim_gamut(p3_grid) == DVBRIDGE_GAMUT_P3_D65, "lldv_trim_gamut P3");
+    CHECK(dvbridge_lldv_trim_gamut(bt2020_grid) == DVBRIDGE_GAMUT_BT2020, "lldv_trim_gamut BT2020");
+    CHECK(dvbridge_lldv_trim_gamut(custom_grid) == DVBRIDGE_GAMUT_UNSET, "lldv_trim_gamut custom -> UNSET");
+
+    struct dvbridge_curve_config curve = {
+        .revision = 1,
+        .source_hdr = true,
+        .output_hdr10 = true,
+        .target_nits = 1000.0f,
+        .sdr_white_nits = 100.0f,
+        .num_points = 3,
+        .points = {
+            {0.0f, 0.0f},
+            {100.0f, 100.0f},
+            {10000.0f, 1000.0f},
+        },
+        .sdr_gamma = 2.4f,
+        .black_nits = 0.005f,
+        .gamut = DVBRIDGE_GAMUT_BT2020,
+    };
+    CHECK(dvbridge_curve_controls_validate(&curve), "valid curve controls");
+    CHECK(dvbridge_curve_validate(&curve), "valid curve");
+    CHECK(dvbridge_curve_active(&curve), "curve with num_points=3 must be active");
+    CHECK(!dvbridge_curve_controls_validate(NULL), "NULL curve controls rejected");
+    CHECK(!dvbridge_curve_validate(NULL), "NULL curve rejected");
+
+    struct dvbridge_curve_config bad_curve = curve;
+    bad_curve.num_points = 1;
+    CHECK(!dvbridge_curve_controls_validate(&bad_curve), "single-point curve rejected");
+    bad_curve = curve;
+    bad_curve.points[1].output_nits = 1500.0f; /* exceeds target_nits */
+    CHECK(!dvbridge_curve_validate(&bad_curve), "curve exceeding target_nits rejected");
+    bad_curve = curve;
+    bad_curve.sdr_gamma = 1.2f;
+    CHECK(!dvbridge_curve_controls_validate(&bad_curve), "out-of-range sdr_gamma rejected");
+    bad_curve = curve;
+    bad_curve.num_points = 0;
+    CHECK(dvbridge_curve_validate(&bad_curve), "empty curve remains valid");
+    CHECK(!dvbridge_curve_active(&bad_curve), "empty curve must be inactive");
+
+    /* Verify dvbridge_candidate_color() on a prepared TV-led candidate and NULL guard */
+    struct dvbridge_carrier_color cc = {0};
+    CHECK(!dvbridge_candidate_color(NULL, &cc), "dvbridge_candidate_color NULL candidate rejected");
+    size_t cbytes = 0;
+    AVDOVIMetadata *cm = av_dovi_metadata_alloc(&cbytes);
+    CHECK(cm != NULL, "alloc candidate metadata");
+    AVDOVIRpuDataHeader *ch = av_dovi_get_header(cm);
+    AVDOVIDataMapping *cmp = av_dovi_get_mapping(cm);
+    fill_bt2020_color(av_dovi_get_color(cm));
+    ch->rpu_type = 2; ch->rpu_format = 18; ch->vdr_rpu_profile = 1;
+    ch->coef_log2_denom = 23; ch->bl_bit_depth = 10; ch->el_bit_depth = 10; ch->vdr_bit_depth = 12;
+    ch->disable_residual_flag = 1;
+    cmp->nlq_method_idc = AV_DOVI_NLQ_NONE;
+    for (int c = 0; c < 3; c++) {
+        cmp->curves[c].num_pivots = 2;
+        cmp->curves[c].pivots[0] = 0;
+        cmp->curves[c].pivots[1] = 1023;
+        cmp->curves[c].mapping_idc[0] = AV_DOVI_MAPPING_POLYNOMIAL;
+        cmp->curves[c].poly_order[0] = 1;
+        cmp->curves[c].poly_coef[0][1] = INT64_C(1) << 23;
+    }
+    cm->num_ext_blocks = 2;
+    AVDOVIDmData *cl1 = av_dovi_get_ext(cm, 0);
+    cl1->level = 1; cl1->l1.min_pq = 7; cl1->l1.avg_pq = 2000; cl1->l1.max_pq = 3696;
+    AVDOVIDmData *cl6 = av_dovi_get_ext(cm, 1);
+    cl6->level = 6; cl6->l6.max_luminance = 4000; cl6->l6.min_luminance = 50;
+    cl6->l6.max_cll = 3200; cl6->l6.max_fall = 450;
+    struct dvbridge_context *cctx = dvbridge_create();
+    CHECK(cctx != NULL, "dvbridge_create for candidate_color");
+    struct dvbridge_geometry cgeom = {
+        .source_width = 3840, .source_height = 2160,
+        .x = 0, .y = 0, .width = 3840, .height = 2160,
+        .target_width = 3840, .target_height = 2160
+    };
+    struct dvbridge_candidate *cand = dvbridge_prepare_output(cctx, cm, cbytes, 0.04, cgeom, false, true);
+    CHECK(cand != NULL, "dvbridge_prepare_output for candidate_color");
+    CHECK(dvbridge_candidate_color(cand, &cc), "dvbridge_candidate_color valid candidate");
+    CHECK(!dvbridge_candidate_color(cand, NULL), "dvbridge_candidate_color NULL output rejected");
+    CHECK(isfinite(cc.nonlinear[0][0]) && cc.nonlinear[0][0] > 0.5f &&
+          isfinite(cc.linear[2][2]) && cc.linear[2][2] > 0.5f &&
+          fabsf(cc.offset[0] - (1.0f / 16.0f)) < 1e-4f,
+          "dvbridge_candidate_color matrix/offset sanity");
+    dvbridge_candidate_destroy(cand);
+    dvbridge_destroy(cctx);
+    av_free(cm);
+
     av_free(parsed);
     av_free(m);
-    printf("PASS test_cb1_generic_core (engine=%s, etsi_vectors=64/64, dm_present0=OK, rpu_nal62=OK, essl310=%zuB)\n",
+    printf("PASS test_cb1_generic_core (engine=%s, etsi_vectors=64/64, dm_present0=OK, rpu_nal62=OK, cb1_23_apis=OK, essl310=%zuB)\n",
            dijun_cb1_engine_string(), glen);
     return 0;
 }

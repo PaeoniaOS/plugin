@@ -418,8 +418,20 @@ static int test_dual_sinks_and_essl310(void)
     AVDOVIMetadata *m4 = NULL;
     size_t m4_bytes = 0;
     enum cb1_cmv40_status cm4_st = CB1_CMV40_INVALID;
-    CHECK(cb1_cmv40_output(&opt, m, bytes, false, &m4, &m4_bytes, &cm4_st) &&
+    CHECK(cb1_cmv40_output(&opt, m, bytes, false, false, &m4, &m4_bytes, &cm4_st) &&
           cm4_st == CB1_CMV40_APPEND && m4 != NULL, "CMv4.0 append failed");
+    CHECK(m4->num_ext_blocks == m->num_ext_blocks + 4, "TV-led CMv4.0 append should add 4 blocks");
+
+    /* CB1 2.3 player-led CMv4.0 policy: AUTO2 resolves to ALWAYS and omits default L9 */
+    struct cb1_cmv40_options opt_auto2 = {.mode = CB1_CMV40_AUTO2, .trigger = 2000, .headroom = 20, .tv_peak = 3200.0};
+    AVDOVIMetadata *m4_pl = NULL;
+    size_t m4_pl_bytes = 0;
+    enum cb1_cmv40_status cm4_pl_st = CB1_CMV40_INVALID;
+    CHECK(cb1_cmv40_output(&opt_auto2, m, bytes, false, true, &m4_pl, &m4_pl_bytes, &cm4_pl_st) &&
+          cm4_pl_st == CB1_CMV40_APPEND && m4_pl != NULL, "player-led CMv4.0 append failed");
+    CHECK(m4_pl->num_ext_blocks == m->num_ext_blocks + 3, "player-led CMv4.0 append should omit L9 (add 3 blocks)");
+    CHECK(av_dovi_find_level(m4_pl, 9) == NULL, "player-led CMv4.0 append must not add default L9");
+    av_free(m4_pl);
 
     uint16_t *ry = calloc(w * h, sizeof(uint16_t));
     uint16_t *rcb = calloc(cw * h, sizeof(uint16_t));
@@ -551,7 +563,7 @@ int main(void)
     int master_err = -1, fel_err = -1;
     double p5_err = 1.0;
 
-    CHECK(strcmp(dijun_cb1_engine_string(), "CB1 1.3") == 0, "expected CB1 1.3 engine version, got %s", dijun_cb1_engine_string());
+    CHECK(strcmp(dijun_cb1_engine_string(), "CB1 2.3") == 0, "expected CB1 2.3 engine version, got %s", dijun_cb1_engine_string());
     CHECK(test_64_etsi_vectors(&master_err) == 0, "test_64_etsi_vectors failed");
     CHECK(test_profile7_full_fel_frame(&fel_err) == 0, "test_profile7_full_fel_frame failed");
     CHECK(test_profile5_ipt_zero_lossy(&p5_err) == 0, "test_profile5_ipt_zero_lossy failed");

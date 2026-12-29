@@ -24,7 +24,7 @@
 extern "C" {
 #endif
 
-#define UNIOHOS_CB1_HDR_TAG "uniohos-cb1-hdr-v0.1.0"
+#define UNIOHOS_CB1_HDR_TAG "cb1-hdr-2.3-r221"
 #define UNIOHOS_CB1_HDR_API_VERSION 2u
 
 /* FourCC constants matching xring-drm dpu_format.c */

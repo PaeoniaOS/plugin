@@ -602,7 +602,7 @@ static int test_dm_present_zero_defaults(void)
 int main(void)
 {
     int fd_before = count_open_fds();
-    CHECK(strcmp(dijun_cb1_engine_string(), "CB1 1.3") == 0, "expected CB1 1.3 engine version");
+    CHECK(strcmp(dijun_cb1_engine_string(), "CB1 2.3") == 0, "expected CB1 2.3 engine version");
     CHECK(test_dm_present_zero_defaults() == 0, "dm_present==0 ETSI 6.2.2 defaults failed");
     CHECK(test_all_5_profiles_rpu_and_sinks() == 0, "5-profile RPU + sinks failed");
     CHECK(test_dual_decoder_pts_sync() == 0, "dual decoder PTS sync failed");
