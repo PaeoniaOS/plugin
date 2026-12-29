@@ -1,5 +1,5 @@
 /* SPDX-License-Identifier: LGPL-2.1-or-later */
-/* Minimal matched libplacebo 7.372.0 + CB1 patches colorspace header */
+/* Minimal matched libplacebo 7.387.0 + CB1 2.3 colorspace header */
 #ifndef LIBPLACEBO_COLORSPACE_H
 #define LIBPLACEBO_COLORSPACE_H
 
@@ -7,7 +7,7 @@
 #include <stddef.h>
 #include <stdint.h>
 
-#define PL_HAVE_CB1_MASTER_REFERENCE 1
+#define PL_HAVE_CB1_MASTER_REFERENCE 2
 #define PL_HAVE_CB1_NATIVE_BOUNDS 1
 #define PL_COLOR_HDR_BLACK 0.0001f
 
@@ -99,10 +99,17 @@ struct pl_cb1_dovi_component {
     int64_t poly[8][3], constant[8], mmr[8][3][7];
 };
 
+enum pl_cb1_dovi_el_filter {
+    PL_CB1_DOVI_EL_MASTER,
+    PL_CB1_DOVI_EL_BILINEAR,
+    PL_CB1_DOVI_EL_PREFILTERED,
+};
+
 struct pl_cb1_dovi_reference {
     uint32_t contract;
     uint8_t bl_depth, el_depth, output_depth, denom;
     bool residual;
+    enum pl_cb1_dovi_el_filter el_filter;
     struct pl_cb1_dovi_component comp[3];
     struct {
         uint16_t offset;

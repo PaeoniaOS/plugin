@@ -2,6 +2,7 @@
 #ifndef LIBPLACEBO_SHADERS_COLORSPACE_H
 #define LIBPLACEBO_SHADERS_COLORSPACE_H
 
+#include <libplacebo/cb1_processing.h>
 #include <libplacebo/colorspace.h>
 #include <libplacebo/renderer.h>
 
@@ -16,5 +17,7 @@ struct pl_cb1_dovi_processing {
 #define PL_CB1_PROCESSING_ABI ((PL_HAVE_CB1_PROCESSING << 16) | (unsigned)sizeof(struct pl_cb1_dovi_processing))
 
 unsigned pl_cb1_processing_abi(void);
+bool pl_cb1_dovi_reference_prefiltered_supported(const struct pl_frame *frame,
+                                                 unsigned depth, int width, int height);
 
 #endif /* LIBPLACEBO_SHADERS_COLORSPACE_H */

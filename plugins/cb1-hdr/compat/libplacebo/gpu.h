@@ -1,5 +1,5 @@
 /* SPDX-License-Identifier: LGPL-2.1-or-later */
-/* Minimal matched libplacebo 7.387.0 GPU header for CB1 1.3 core compilation on dijun ARM64 */
+/* Minimal matched libplacebo 7.387.0 GPU header for CB1 2.3 core compilation on dijun ARM64 */
 #ifndef LIBPLACEBO_GPU_H
 #define LIBPLACEBO_GPU_H
 

@@ -1,5 +1,5 @@
 /* SPDX-License-Identifier: LGPL-2.1-or-later */
-/* Minimal matched FFmpeg 9.0.2 + libplacebo 7.387.0 runtime shim for CB1 1.3 dvbridge_core on dijun ARM64.
+/* Minimal matched FFmpeg 9.0.2 + libplacebo 7.387.0 runtime shim for CB1 2.3 dvbridge_core on dijun ARM64.
  * Strictly zero abort(), zero assert(), zero fchmod(), zero emutls. */
 #include <libavutil/dovi_meta.h>
 #include <libavutil/mem.h>
@@ -305,6 +305,13 @@ void pl_tex_destroy(pl_gpu gpu, pl_tex *tex)
 bool pl_cb1_dovi_reference_frame_supported(const struct pl_frame *frame, unsigned depth)
 {
     (void)frame; (void)depth;
+    return false;
+}
+
+bool pl_cb1_dovi_reference_prefiltered_supported(const struct pl_frame *frame,
+                                                 unsigned depth, int width, int height)
+{
+    (void)frame; (void)depth; (void)width; (void)height;
     return false;
 }
 
