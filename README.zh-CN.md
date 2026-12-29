@@ -49,6 +49,8 @@
 
 ## 快速验证
 
+前置依赖：推荐使用 `clang`（当 `PATH` 存在 `clang` 且未显式覆盖 `CC` 时 `Makefile` 自动选用，避免被 GNU Make 内置 `CC=cc` 覆盖；亦兼容 `gcc`）。
+
 ```bash
 make hygiene
 make all
@@ -56,6 +58,13 @@ make test
 make test-sanitizers
 make -C plugins/cb1-hdr SINK=generic all test
 ```
+
+## 参考资料与致谢
+
+- [`CroqueMr/libreelec-CB1`](https://github.com/CroqueMr/libreelec-CB1) 与 [`CroqueMr/CB1`](https://github.com/CroqueMr/CB1)（`GPL-2.0-or-later`）：上游动态 HDR 核心算法来源。
+- [LLVM / Clang](https://llvm.org/)（`Apache-2.0 WITH LLVM-exception`）：推荐 C11 编译器与 Sanitizer 工具链。
+- [Khronos Vulkan](https://www.vulkan.org/)：显示与 HDR 互操作规范生态参考。
+- [Linux Kernel](https://www.kernel.org/)（`GPL-2.0-only`）与 [SPDX License List](https://spdx.org/licenses/)。
 
 ## 相关仓库
 
