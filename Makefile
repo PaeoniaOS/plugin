@@ -1,5 +1,9 @@
 # SPDX-License-Identifier: Apache-2.0
-CC ?= clang
+ifeq ($(origin CC),default)
+ifneq ($(shell command -v clang 2>/dev/null),)
+CC := clang
+endif
+endif
 
 .PHONY: all test test-sanitizers hygiene clean
 

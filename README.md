@@ -49,6 +49,8 @@ If a host process loads a `GPL-2.0-or-later` plugin via `dlopen`, the combined p
 
 ## Quick Start
 
+Requires `clang` (preferred default when available on `PATH`, auto-selected over GNU Make's built-in `CC=cc`; `gcc` is also supported).
+
 ```bash
 make hygiene
 make all
@@ -56,6 +58,13 @@ make test
 make test-sanitizers
 make -C plugins/cb1-hdr SINK=generic all test
 ```
+
+## References & Credits
+
+- [`CroqueMr/libreelec-CB1`](https://github.com/CroqueMr/libreelec-CB1) and [`CroqueMr/CB1`](https://github.com/CroqueMr/CB1) (`GPL-2.0-or-later`) — upstream dynamic HDR core algorithms.
+- [LLVM / Clang](https://llvm.org/) (`Apache-2.0 WITH LLVM-exception`) — recommended C11 compiler and sanitizer toolchain.
+- [Khronos Vulkan](https://www.vulkan.org/) — display and HDR interoperability ecosystem context.
+- [Linux Kernel](https://www.kernel.org/) (`GPL-2.0-only`) and [SPDX License List](https://spdx.org/licenses/).
 
 ## Related
 

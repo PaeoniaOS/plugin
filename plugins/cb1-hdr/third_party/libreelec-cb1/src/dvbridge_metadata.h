@@ -153,12 +153,12 @@ static inline bool dvbridge_dv_area(struct dvbridge_dv *state,unsigned left,unsi
 {
     unsigned w=state->source_w?state->source_w:3840,h=state->source_h?state->source_h:2160;
     unsigned ow=state->target_w?state->target_w:3840,oh=state->target_h?state->target_h:2160;
-    int dw=state->dest_w?state->dest_w:ow,dh=state->dest_h?state->dest_h:oh;
+    int dw=state->dest_w?state->dest_w:(int)ow,dh=state->dest_h?state->dest_h:(int)oh;
     if(left>=w || right>=w-left || top>=h || bottom>=h-top)return false;
-    out[0]=state->dest_x+lround((double)left*dw/w);
-    out[1]=ow-state->dest_x-dw+lround((double)right*dw/w);
-    out[2]=state->dest_y+lround((double)top*dh/h);
-    out[3]=oh-state->dest_y-dh+lround((double)bottom*dh/h);
+    out[0]=(unsigned)state->dest_x+(unsigned)lround((double)left*dw/w);
+    out[1]=ow-(unsigned)state->dest_x-(unsigned)dw+(unsigned)lround((double)right*dw/w);
+    out[2]=(unsigned)state->dest_y+(unsigned)lround((double)top*dh/h);
+    out[3]=oh-(unsigned)state->dest_y-(unsigned)dh+(unsigned)lround((double)bottom*dh/h);
     return out[0]+out[1]<ow && out[2]+out[3]<oh;
 }
 

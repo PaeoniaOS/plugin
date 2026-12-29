@@ -1,5 +1,9 @@
 # SPDX-License-Identifier: GPL-2.0-or-later
-CC ?= clang
+ifeq ($(origin CC),default)
+ifneq ($(shell command -v clang 2>/dev/null),)
+CC := clang
+endif
+endif
 SINK ?= xring-o1
 CFLAGS_EXTRA ?=
 LDFLAGS_EXTRA ?=
