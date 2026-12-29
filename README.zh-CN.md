@@ -15,7 +15,7 @@
 </div>
 
 > [!NOTE]
-> PaeoniaOS 并非独立操作系统，只为在非原生硬件上移植 HarmonyOS 与 OpenHarmony 提供开源适配代码与工具。仓库不托管固件或预编译镜像，完整说明见 [`LEGAL.zh-CN.md`](https://github.com/PaeoniaOS/.github/blob/main/LEGAL.zh-CN.md)。
+> PaeoniaOS 并非独立操作系统，仅为 HarmonyOS 与 OpenHarmony 非原生硬件移植提供开源适配代码，不托管固件（[`LEGAL.zh-CN.md`](https://github.com/PaeoniaOS/.github/blob/main/LEGAL.zh-CN.md)）。
 
 <p align="center">
   <picture>
@@ -51,6 +51,8 @@
 
 前置依赖：推荐使用 `clang`（当 `PATH` 存在 `clang` 且未显式覆盖 `CC` 时 `Makefile` 自动选用，避免被 GNU Make 内置 `CC=cc` 覆盖；亦兼容 `gcc`）。
 
+CI 范围：自动校验仓库卫生以及 `generic`/`xring-o1` 后端的宿主机编译与三模测试；目标显示合成端联测在下游完成。
+
 ```bash
 make hygiene
 make all
@@ -74,4 +76,4 @@ make -C plugins/cb1-hdr SINK=generic all test
 ## 许可
 
 - 具体协议以各插件目录为准，见 [`LICENSE`](LICENSE) 与 [`NOTICE`](NOTICE)。
-- 仅收录开源代码与配置，不含闭源二进制；提交请附带 `git commit -s`（DCO 1.1）。非官方社区项目，详见 [`LEGAL.zh-CN.md`](https://github.com/PaeoniaOS/.github/blob/main/LEGAL.zh-CN.md) 与 [`CONTRIBUTING.zh-CN.md`](https://github.com/PaeoniaOS/.github/blob/main/CONTRIBUTING.zh-CN.md)。
+合规与 DCO 1.1：[`LEGAL.zh-CN.md`](https://github.com/PaeoniaOS/.github/blob/main/LEGAL.zh-CN.md) | [`CONTRIBUTING.zh-CN.md`](https://github.com/PaeoniaOS/.github/blob/main/CONTRIBUTING.zh-CN.md)。

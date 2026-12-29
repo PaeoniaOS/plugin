@@ -1,7 +1,7 @@
 {
   "id": "cb1-hdr",
   "name": "CB1 Dynamic HDR Processing Plugin",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "license": "GPL-2.0-or-later",
   "license_file": "LICENSE",
   "notice_file": "NOTICE",
