@@ -15,7 +15,7 @@ Optional plugins for HarmonyOS and OpenHarmony ports, isolated per directory und
 </div>
 
 > [!NOTE]
-> PaeoniaOS brings HarmonyOS and OpenHarmony to non-native hardware and is not a standalone operating system. Repositories hold only open-source code, configs, and documentation; no firmware or prebuilt images are hosted. See [`LEGAL.md`](https://github.com/PaeoniaOS/.github/blob/main/LEGAL.md).
+> PaeoniaOS is not a standalone operating system; it provides open-source porting code for HarmonyOS and OpenHarmony with zero hosted firmware ([`LEGAL.md`](https://github.com/PaeoniaOS/.github/blob/main/LEGAL.md)).
 
 <p align="center">
   <picture>
@@ -51,6 +51,8 @@ If a host process loads a `GPL-2.0-or-later` plugin via `dlopen`, the combined p
 
 Requires `clang` (preferred default when available on `PATH`, auto-selected over GNU Make's built-in `CC=cc`; `gcc` is also supported).
 
+CI scope: runs hygiene plus host builds and sanitizer tests for `generic` and `xring-o1` sinks; target display integration is verified downstream.
+
 ```bash
 make hygiene
 make all
@@ -74,4 +76,4 @@ make -C plugins/cb1-hdr SINK=generic all test
 ## License
 
 - Per-plugin licenses apply; see [`LICENSE`](LICENSE) and [`NOTICE`](NOTICE).
-- Source code and configuration only; no proprietary binaries. Please sign commits with `git commit -s` (DCO 1.1). Unofficial community project; see [`LEGAL.md`](https://github.com/PaeoniaOS/.github/blob/main/LEGAL.md) and [`CONTRIBUTING.md`](https://github.com/PaeoniaOS/.github/blob/main/CONTRIBUTING.md).
+Legal & DCO 1.1: [`LEGAL.md`](https://github.com/PaeoniaOS/.github/blob/main/LEGAL.md) | [`CONTRIBUTING.md`](https://github.com/PaeoniaOS/.github/blob/main/CONTRIBUTING.md).
