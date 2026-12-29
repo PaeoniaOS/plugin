@@ -1,29 +1,53 @@
 **English** | [简体中文](README.zh-CN.md)
 
+<div align="center">
+
+<img src="https://raw.githubusercontent.com/PaeoniaOS/.github/main/brand/paeonia-icon.svg" width="68" alt="PaeoniaOS" />
+
 # PaeoniaOS/plugin
 
-[![CI](https://github.com/PaeoniaOS/plugin/actions/workflows/ci.yml/badge.svg)](https://github.com/PaeoniaOS/plugin/actions/workflows/ci.yml) [![Latest Release](https://img.shields.io/github/v/release/PaeoniaOS/plugin?include_prereleases&label=Release)](https://github.com/PaeoniaOS/plugin/releases) [![License: Multi-license](https://img.shields.io/badge/License-Multi--license-23644C)](LICENSE) [![Docs Portal](https://img.shields.io/badge/Docs-PaeoniaOS_Portal-D62846)](https://paeoniaos.com/tools/plugins)
+Optional plugins for HarmonyOS and OpenHarmony ports, isolated per directory under their own licenses.
 
-Optional multi-license plugins for HarmonyOS and OpenHarmony ports. Part of [`PaeoniaOS/PaeoniaOS`](https://github.com/PaeoniaOS/PaeoniaOS) ([docs](https://paeoniaos.com/tools/plugins)).
+[![CI](https://img.shields.io/github/actions/workflow/status/PaeoniaOS/plugin/ci.yml?branch=main&style=flat-square&label=CI)](https://github.com/PaeoniaOS/plugin/actions/workflows/ci.yml) [![Release](https://img.shields.io/github/v/release/PaeoniaOS/plugin?include_prereleases&style=flat-square&label=Release&color=23644C)](https://github.com/PaeoniaOS/plugin/releases) [![License: Multi-license](https://img.shields.io/badge/License-Multi--license-23644C?style=flat-square)](LICENSE) [![Docs](https://img.shields.io/badge/Docs-PaeoniaOS-D62846?style=flat-square)](https://paeoniaos.com/tools/plugins)
 
-> HarmonyOS & OpenHarmony porting project (not a standalone operating system). No firmware or prebuilt images hosted; see [`LEGAL.md`](https://github.com/PaeoniaOS/.github/blob/main/LEGAL.md).
+[Flagship Hub](https://github.com/PaeoniaOS/PaeoniaOS) | [Docs](https://paeoniaos.com/tools/plugins) | [Device Matrix](https://github.com/PaeoniaOS/devices) | [Contributing](https://github.com/PaeoniaOS/.github/blob/main/CONTRIBUTING.md)
+
+</div>
+
+> [!NOTE]
+> PaeoniaOS brings HarmonyOS and OpenHarmony to non-native hardware and is not a standalone operating system. Repositories hold only open-source code, configs, and documentation; no firmware or prebuilt images are hosted. See [`LEGAL.md`](https://github.com/PaeoniaOS/.github/blob/main/LEGAL.md).
+
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/PaeoniaOS/.github/main/brand/diagrams/ecosystem-map-dark.svg" />
+    <source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/PaeoniaOS/.github/main/brand/diagrams/ecosystem-map-light.svg" />
+    <img src="https://raw.githubusercontent.com/PaeoniaOS/.github/main/brand/diagrams/ecosystem-map-light.svg" width="860" alt="PaeoniaOS repository and plugin ecosystem map" />
+  </picture>
+</p>
 
 ## Plugins
 
-| ID | Path | License | Targets | Notes |
-| :--- | :--- | :--- | :--- | :--- |
-| [`cb1-hdr`](plugins/cb1-hdr/README.md) | `plugins/cb1-hdr/` | `GPL-2.0-or-later` | `generic`, `xring-o1` | C11 dynamic HDR FEL reconstruction, RPU parser, and ESSL 3.10 GLSL plugin (`libreelec-CB1`). |
-| [`registry/plugins.json`](registry/plugins.json) | `registry/` | `Apache-2.0` | All | Machine-readable plugin index. |
+| Plugin | License | Role |
+| :--- | :--- | :--- |
+| [`cb1-hdr`](plugins/cb1-hdr/README.md) | `GPL-2.0-or-later` | Dynamic HDR dual-layer reconstruction, RPU parser, and ESSL 3.10 shader plugin based on `libreelec-CB1`. |
+| [`registry/plugins.json`](registry/plugins.json) | `Apache-2.0` | Machine-readable index describing every plugin directory and target SoC. |
 
 ## Licensing Boundaries
 
-Top-level files (`Makefile`, `scripts/`, `registry/plugins.json`) are `Apache-2.0`; each directory under `plugins/<id>/` builds independently under its own `LICENSE` and `plugin.json` (mere aggregation under `GPLv2 Section 2`).
+Top-level build files (`Makefile`, `scripts/`, and `registry/plugins.json`) stay under `Apache-2.0`. Each directory under `plugins/<id>/` is isolated on its own and never statically linked into the core layer, so it builds under its own `LICENSE` and `plugin.json`.
 
-Loading a `GPL-2.0-or-later` plugin via `dlopen` into an `Apache-2.0` host process puts the combined runtime under `GPL-3.0-or-later`. To keep the host process `Apache-2.0`, call the standalone CLI over IPC or omit the plugin.
+If a host process loads a `GPL-2.0-or-later` plugin via `dlopen`, the combined process must follow `GPL-3.0-or-later` terms. To keep an `Apache-2.0` host process independent, call the standalone CLI over IPC or leave the plugin disabled.
 
-To add a plugin: place `plugin.json`, `LICENSE`, `README.md`, `README.zh-CN.md`, `Makefile`, and `tests/` under `plugins/<plugin-id>/`, register it in `registry/plugins.json` (or point `external_repo` elsewhere), and verify `make hygiene && make all && make test`.
+<details>
+<summary>Adding a new plugin</summary>
 
-## Build & Test
+1. Create `plugins/<plugin-id>/` with `plugin.json`, `LICENSE`, `README.md`, `README.zh-CN.md`, `Makefile`, and `tests/`.
+2. Register the plugin in `registry/plugins.json` (large plugins can reference an `external_repo` instead).
+3. Run `make hygiene && make all && make test` before opening a pull request.
+
+</details>
+
+## Quick Start
 
 ```bash
 make hygiene
@@ -35,10 +59,10 @@ make -C plugins/cb1-hdr SINK=generic all test
 
 ## Related
 
-- [`PaeoniaOS/PaeoniaOS`](https://github.com/PaeoniaOS/PaeoniaOS) umbrella repo and [plugin docs](https://paeoniaos.com/tools/plugins)
+- [`PaeoniaOS/PaeoniaOS`](https://github.com/PaeoniaOS/PaeoniaOS) and [plugin docs](https://paeoniaos.com/tools/plugins)
 - [`PaeoniaOS/core`](https://github.com/PaeoniaOS/core), [`PaeoniaOS-Devices/xiaomi-xring-o1-bsp`](https://github.com/PaeoniaOS-Devices/xiaomi-xring-o1-bsp), [`LEGAL.md`](https://github.com/PaeoniaOS/.github/blob/main/LEGAL.md)
 
 ## License
 
 - Per-plugin licenses apply; see [`LICENSE`](LICENSE) and [`NOTICE`](NOTICE).
-- Source and config only (no proprietary binaries). Commits require `git commit -s` (DCO 1.1). Unofficial project; see [`LEGAL.md`](https://github.com/PaeoniaOS/.github/blob/main/LEGAL.md) and [`CONTRIBUTING.md`](https://github.com/PaeoniaOS/.github/blob/main/CONTRIBUTING.md).
+- Source code and configuration only; no proprietary binaries. Please sign commits with `git commit -s` (DCO 1.1). Unofficial community project; see [`LEGAL.md`](https://github.com/PaeoniaOS/.github/blob/main/LEGAL.md) and [`CONTRIBUTING.md`](https://github.com/PaeoniaOS/.github/blob/main/CONTRIBUTING.md).

@@ -1,29 +1,53 @@
 [English](README.md) | **简体中文**
 
+<div align="center">
+
+<img src="https://raw.githubusercontent.com/PaeoniaOS/.github/main/brand/paeonia-icon.svg" width="68" alt="PaeoniaOS" />
+
 # PaeoniaOS/plugin
 
-[![CI 状态](https://github.com/PaeoniaOS/plugin/actions/workflows/ci.yml/badge.svg)](https://github.com/PaeoniaOS/plugin/actions/workflows/ci.yml) [![最新版本](https://img.shields.io/github/v/release/PaeoniaOS/plugin?include_prereleases&label=%E7%89%88%E6%9C%AC)](https://github.com/PaeoniaOS/plugin/releases) [![开源许可证：Multi-license](https://img.shields.io/badge/%E8%AE%B8%E5%8F%AF%E8%AF%81-Multi--license-23644C)](LICENSE) [![官方文档站](https://img.shields.io/badge/%E6%96%87%E6%A1%A3-PaeoniaOS_%E4%B8%AD%E6%96%87%E9%97%A8%E6%88%B7-D62846)](https://paeoniaos.com/zh/tools/plugins)
+面向 HarmonyOS 与 OpenHarmony 移植的可选扩展插件集，按插件目录独立隔离与授权。
 
-面向 HarmonyOS 与 OpenHarmony 移植的可选多协议插件仓库。所属总仓 [`PaeoniaOS/PaeoniaOS`](https://github.com/PaeoniaOS/PaeoniaOS)（[文档](https://paeoniaos.com/zh/tools/plugins)）。
+[![CI 状态](https://img.shields.io/github/actions/workflow/status/PaeoniaOS/plugin/ci.yml?branch=main&style=flat-square&label=CI)](https://github.com/PaeoniaOS/plugin/actions/workflows/ci.yml) [![最新版本](https://img.shields.io/github/v/release/PaeoniaOS/plugin?include_prereleases&style=flat-square&label=%E7%89%88%E6%9C%AC&color=23644C)](https://github.com/PaeoniaOS/plugin/releases) [![许可证：Multi-license](https://img.shields.io/badge/%E8%AE%B8%E5%8F%AF%E8%AF%81-Multi--license-23644C?style=flat-square)](LICENSE) [![官网文档](https://img.shields.io/badge/%E6%96%87%E6%A1%A3-PaeoniaOS-D62846?style=flat-square)](https://paeoniaos.com/zh/tools/plugins)
 
-> HarmonyOS 与 OpenHarmony 移植项目（并非独立操作系统）。不托管固件或预编译镜像，详见 [`LEGAL.zh-CN.md`](https://github.com/PaeoniaOS/.github/blob/main/LEGAL.zh-CN.md)。
+[总仓入口](https://github.com/PaeoniaOS/PaeoniaOS) | [官网文档](https://paeoniaos.com/zh/tools/plugins) | [机型矩阵](https://github.com/PaeoniaOS/devices) | [参与贡献](https://github.com/PaeoniaOS/.github/blob/main/CONTRIBUTING.zh-CN.md)
+
+</div>
+
+> [!NOTE]
+> PaeoniaOS 并非独立操作系统，只为在非原生硬件上移植 HarmonyOS 与 OpenHarmony 提供开源适配代码与工具。仓库不托管固件或预编译镜像，完整说明见 [`LEGAL.zh-CN.md`](https://github.com/PaeoniaOS/.github/blob/main/LEGAL.zh-CN.md)。
+
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/PaeoniaOS/.github/main/brand/diagrams/ecosystem-map-dark.svg" />
+    <source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/PaeoniaOS/.github/main/brand/diagrams/ecosystem-map-light.svg" />
+    <img src="https://raw.githubusercontent.com/PaeoniaOS/.github/main/brand/diagrams/ecosystem-map-light.svg" width="860" alt="PaeoniaOS 仓库与插件生态结构图" />
+  </picture>
+</p>
 
 ## 插件列表
 
-| ID | 路径 | 协议 | 目标平台 | 说明 |
-| :--- | :--- | :--- | :--- | :--- |
-| [`cb1-hdr`](plugins/cb1-hdr/README.zh-CN.md) | `plugins/cb1-hdr/` | `GPL-2.0-or-later` | `generic`、`xring-o1` | 基于 `libreelec-CB1` 的 C11 动态 HDR 双层整数重建、RPU 解析与 ESSL 3.10 着色器插件。 |
-| [`registry/plugins.json`](registry/plugins.json) | `registry/` | `Apache-2.0` | 通用 | 机器可读插件索引。 |
+| 插件 | 许可证 | 职责 |
+| :--- | :--- | :--- |
+| [`cb1-hdr`](plugins/cb1-hdr/README.zh-CN.md) | `GPL-2.0-or-later` | 基于 `libreelec-CB1` 的动态 HDR 双层重建、RPU 解析与 ESSL 3.10 着色器插件。 |
+| [`registry/plugins.json`](registry/plugins.json) | `Apache-2.0` | 记录插件路径、协议与支持芯片平台（SoC）的机器可读索引。 |
 
 ## 许可证边界
 
-顶层 `Makefile`、`scripts/` 与 `registry/plugins.json` 为 `Apache-2.0`；`plugins/<id>/` 下各插件按各自 `LICENSE` 与 `plugin.json` 独立构建（`GPLv2 Section 2` 单纯聚合）。
+顶层 `Makefile`、`scripts/` 与 `registry/plugins.json` 使用 `Apache-2.0`；`plugins/<id>/` 下各插件按插件目录独立隔离（不与核心层静态链接），各自依据目录内的 `LICENSE` 与 `plugin.json` 单独构建。
 
-将 `GPL-2.0-or-later` 插件通过 `dlopen` 载入 `Apache-2.0` 宿主进程时，运行态组合须按 `GPL-3.0-or-later` 履行。需保持宿主进程 `Apache-2.0` 时，改走独立 CLI 进程外 IPC 或不装该插件。
+如果将 `GPL-2.0-or-later` 插件通过 `dlopen` 载入 `Apache-2.0` 宿主进程，运行中的组合进程须按 `GPL-3.0-or-later` 履行义务。若希望宿主进程维持 `Apache-2.0`，请改用独立 CLI 进行进程外 IPC，或直接不启用该插件。
 
-新增插件：在 `plugins/<plugin-id>/` 放置 `plugin.json`、`LICENSE`、`README.md`、`README.zh-CN.md`、`Makefile` 与 `tests/`，在 `registry/plugins.json` 登记（大插件可填 `external_repo`），并跑通 `make hygiene && make all && make test`。
+<details>
+<summary>如何新增插件</summary>
 
-## 构建与测试
+1. 在 `plugins/<plugin-id>/` 下准备 `plugin.json`、`LICENSE`、`README.md`、`README.zh-CN.md`、`Makefile` 与 `tests/`。
+2. 在 `registry/plugins.json` 中登记插件条目（体积较大的插件可通过 `external_repo` 指向独立仓库）。
+3. 提交前跑通 `make hygiene && make all && make test`。
+
+</details>
+
+## 快速验证
 
 ```bash
 make hygiene
@@ -40,5 +64,5 @@ make -C plugins/cb1-hdr SINK=generic all test
 
 ## 许可
 
-- 具体协议按各插件目录生效，见 [`LICENSE`](LICENSE) 与 [`NOTICE`](NOTICE)。
-- 仅收源码与配置，不含闭源二进制；提交附 `git commit -s`（DCO 1.1）。非官方项目，详见 [`LEGAL.zh-CN.md`](https://github.com/PaeoniaOS/.github/blob/main/LEGAL.zh-CN.md) 与 [`CONTRIBUTING.zh-CN.md`](https://github.com/PaeoniaOS/.github/blob/main/CONTRIBUTING.zh-CN.md)。
+- 具体协议以各插件目录为准，见 [`LICENSE`](LICENSE) 与 [`NOTICE`](NOTICE)。
+- 仅收录开源代码与配置，不含闭源二进制；提交请附带 `git commit -s`（DCO 1.1）。非官方社区项目，详见 [`LEGAL.zh-CN.md`](https://github.com/PaeoniaOS/.github/blob/main/LEGAL.zh-CN.md) 与 [`CONTRIBUTING.zh-CN.md`](https://github.com/PaeoniaOS/.github/blob/main/CONTRIBUTING.zh-CN.md)。
