@@ -51,7 +51,7 @@
 
 前置依赖：推荐使用 `clang`（当 `PATH` 存在 `clang` 且未显式覆盖 `CC` 时 `Makefile` 自动选用，避免被 GNU Make 内置 `CC=cc` 覆盖；亦兼容 `gcc`）。
 
-CI 范围：自动校验仓库卫生以及 `generic`/`xring-o1` 后端的宿主机编译与三模测试；目标显示合成端联测在下游完成。
+CI 范围：自动校验仓库卫生以及 `generic` 与 `xring-o1` 后端的宿主机 clang 编译与三模测试（ASan/UBSan/LSan、TSan）；目标显示合成、硬件 HDR 输出与下游 ARM64 交叉编译在 CI 外完成。
 
 ```bash
 make hygiene

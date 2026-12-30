@@ -1,3 +1,6 @@
+# CI Scope — Verifies: hygiene plus host clang builds and sanitizer tests (ASan/UBSan/LSan, TSan) for generic and xring-o1 sinks.
+# CI Scope — Does NOT verify: target display composition, hardware HDR output, or downstream ARM64 cross-builds.
+
 name: CI
 
 on:
