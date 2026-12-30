@@ -51,7 +51,7 @@ If a host process loads a `GPL-2.0-or-later` plugin via `dlopen`, the combined p
 
 Requires `clang` (preferred default when available on `PATH`, auto-selected over GNU Make's built-in `CC=cc`; `gcc` is also supported).
 
-CI scope: runs hygiene plus host builds and sanitizer tests for `generic` and `xring-o1` sinks; target display integration is verified downstream.
+CI scope: runs hygiene plus host clang builds and sanitizer tests (ASan/UBSan/LSan, TSan) for `generic` and `xring-o1` sinks; target display composition, hardware HDR output, or downstream ARM64 cross-builds are verified outside CI.
 
 ```bash
 make hygiene
