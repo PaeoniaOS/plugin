@@ -29,8 +29,11 @@
 
 | 插件 | 许可证 | 职责 |
 | :--- | :--- | :--- |
-| [`cb1-hdr`](plugins/cb1-hdr/README.zh-CN.md) | `GPL-2.0-or-later` | 基于 `libreelec-CB1` 的动态 HDR 双层重建、RPU 解析与 ESSL 3.10 着色器插件。 |
-| [`registry/plugins.json`](registry/plugins.json) | `Apache-2.0` | 记录插件路径、协议与支持芯片平台（SoC）的机器可读索引。 |
+| [`cb1-hdr`][cb1-readme] | `GPL-2.0-or-later` | 基于 `libreelec-CB1` 的动态 HDR 双层重建、RPU 解析与 ESSL 3.10 插件。 |
+| [`registry/plugins.json`][reg-json] | `Apache-2.0` | 记录插件路径、协议与支持芯片平台（SoC）的机器可读索引。 |
+
+[cb1-readme]: plugins/cb1-hdr/README.zh-CN.md
+[reg-json]: registry/plugins.json
 
 ## 许可证边界
 
