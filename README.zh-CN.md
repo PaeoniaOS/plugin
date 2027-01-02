@@ -76,4 +76,5 @@ make -C plugins/cb1-hdr SINK=generic all test
 ## 许可
 
 - 具体协议以各插件目录为准，见 [`LICENSE`](LICENSE) 与 [`NOTICE`](NOTICE)。
-合规与 DCO 1.1：[`LEGAL.zh-CN.md`](https://github.com/PaeoniaOS/.github/blob/main/LEGAL.zh-CN.md) | [`CONTRIBUTING.zh-CN.md`](https://github.com/PaeoniaOS/.github/blob/main/CONTRIBUTING.zh-CN.md)。
+- 贡献与安全约定：顶层框架与注册表采用 `Apache-2.0`，各插件目录遵循其自身 `LICENSE`（如 `plugins/cb1-hdr/` 为 `GPL-2.0-or-later`），每次提交须带 DCO 1.1 签名（`git commit -s`）；内存安全或码流解析漏洞请通过 GitHub Private Security Advisories 附 Sanitizer（`ASan`/`UBSan`/`TSan`）日志私密上报。
+合规、贡献与安全：[`LEGAL.zh-CN.md`](https://github.com/PaeoniaOS/.github/blob/main/LEGAL.zh-CN.md) | [`CONTRIBUTING.zh-CN.md`](https://github.com/PaeoniaOS/.github/blob/main/CONTRIBUTING.zh-CN.md) | [`SECURITY.zh-CN.md`](https://github.com/PaeoniaOS/.github/blob/main/SECURITY.zh-CN.md)。
