@@ -29,8 +29,11 @@ Optional plugins for HarmonyOS and OpenHarmony ports, isolated per directory und
 
 | Plugin | License | Role |
 | :--- | :--- | :--- |
-| [`cb1-hdr`](plugins/cb1-hdr/README.md) | `GPL-2.0-or-later` | Dynamic HDR dual-layer reconstruction, RPU parser, and ESSL 3.10 shader plugin based on `libreelec-CB1`. |
-| [`registry/plugins.json`](registry/plugins.json) | `Apache-2.0` | Machine-readable index describing every plugin directory and target SoC. |
+| [`cb1-hdr`][cb1-readme] | `GPL-2.0-or-later` | Dynamic HDR dual-layer, RPU parser, and ESSL 3.10 plugin (`libreelec-CB1`). |
+| [`registry/plugins.json`][reg-json] | `Apache-2.0` | Machine-readable index of every plugin directory and target SoC. |
+
+[cb1-readme]: plugins/cb1-hdr/README.md
+[reg-json]: registry/plugins.json
 
 ## Licensing Boundaries
 
