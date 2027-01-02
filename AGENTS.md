@@ -9,7 +9,7 @@
 - `Makefile`: root delegator selecting `clang` over Make default `CC=cc` when available.
 - `registry/plugins.json`: plugin metadata and sink index.
 - `plugins/cb1-hdr/`: `Makefile`, `src/`, `compat/`, `third_party/libreelec-cb1/`, `tests/`.
-- `scripts/check_hygiene.py`, `LICENSES/`, `NOTICE`.
+- `.paeonia-hygiene.json` (`profile: plugin`, delegated to `PaeoniaOS/.github/scripts/hygiene_gate.py`), `LICENSES/`, `NOTICE`.
 
 ## 3. Clean-Container Verified Commands & CI Boundary
 ```bash

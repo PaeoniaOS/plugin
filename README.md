@@ -76,4 +76,5 @@ make -C plugins/cb1-hdr SINK=generic all test
 ## License
 
 - Per-plugin licenses apply; see [`LICENSE`](LICENSE) and [`NOTICE`](NOTICE).
-Legal & DCO 1.1: [`LEGAL.md`](https://github.com/PaeoniaOS/.github/blob/main/LEGAL.md) | [`CONTRIBUTING.md`](https://github.com/PaeoniaOS/.github/blob/main/CONTRIBUTING.md).
+- Contributing & security: top-level harness/registry contributions are `Apache-2.0`, per-plugin directories follow their own `LICENSE` (`GPL-2.0-or-later` for `plugins/cb1-hdr/`), every commit requires DCO 1.1 (`git commit -s`), and memory-safety or parser vulnerabilities should be reported privately via GitHub Private Security Advisories with sanitizer (`ASan`/`UBSan`/`TSan`) output.
+Legal, contributing & security: [`LEGAL.md`](https://github.com/PaeoniaOS/.github/blob/main/LEGAL.md) | [`CONTRIBUTING.md`](https://github.com/PaeoniaOS/.github/blob/main/CONTRIBUTING.md) | [`SECURITY.md`](https://github.com/PaeoniaOS/.github/blob/main/SECURITY.md).

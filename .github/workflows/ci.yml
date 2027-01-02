@@ -15,6 +15,8 @@ permissions:
 jobs:
   hygiene:
     uses: PaeoniaOS/.github/.github/workflows/reusable-hygiene-gate.yml@main
+    with:
+      profile: plugin
 
   verify-plugins:
     runs-on: ubuntu-latest
@@ -24,8 +26,6 @@ jobs:
           fetch-depth: 0
       - name: Install build tools
         run: sudo apt-get update && sudo apt-get install -y clang make python3
-      - name: Multi-license & hygiene gate
-        run: make hygiene
       - name: Build all plugins (generic + xring-o1 sinks)
         run: make CC=clang all
       - name: Run unit tests (generic + xring-o1 sinks)
